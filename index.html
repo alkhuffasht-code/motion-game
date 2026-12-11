@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سباق أشكال الحركة</title>
+<title>غرف العلوم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: مرح وتنافسي لطالبات الصف السادس
-   IDEA: حلبة سباق علمية، كل سؤال مشهد متحرك حي
-   PICTURE: المشهد المتحرك نفسه كبير في وسط الشاشة
-   COLOUR+TYPE: سماء زرقاء عميقة + أصفر للإبراز + أربعة ألوان ثابتة لأنواع الحركة؛ Baloo Bhaijaan 2
-   LAYOUT: عمود واحد، المشهد فوق، الأزرار ٢×٢ تحته */
-:root{--bg:#0f4c81;--bg2:#0b3a63;--card:#ffffff;--ink:#14213d;--muted:#5b6b82;--acc:#ffc83d;
---tr:#2f80ed;--ci:#f2994a;--ro:#e84393;--vi:#14a99a;--ok:#1fa35b;--bad:#e5484d}
+/* VOICE: مرح وتنافسي لطالبات المدرسة
+   IDEA: غرف مسابقات علمية، كل سؤال مشهد متحرك حي
+   PICTURE: المشهد المتحرك كبير في وسط الشاشة
+   COLOUR+TYPE: أزرق عميق + أصفر للإبراز + ألوان ثابتة للخيارات؛ Baloo Bhaijaan 2
+   LAYOUT: عمود واحد، المشهد فوق والأزرار تحته */
+:root{--bg:#0f4c81;--bg2:#0b3a63;--card:#fff;--ink:#14213d;--muted:#5b6b82;--acc:#ffc83d;
+--tr:#2f80ed;--ci:#f2994a;--ro:#e84393;--vi:#14a99a;--ok:#1fa35b;--bad:#e5484d;--soft:#eef3fa}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:radial-gradient(circle at 80% -10%,#1d6fb5 0,var(--bg) 45%,var(--bg2) 100%) fixed;color:var(--ink);font:17px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif;min-height:100vh;overflow-x:clip}
@@ -22,21 +22,19 @@ button,input{font:inherit}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:14px}
 header h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.1}
 header h1 span{color:var(--acc)}
-.iconbtn{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;min-width:44px;height:44px;cursor:pointer;font-size:15px;padding:0 12px}
+.iconbtn{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;min-width:44px;height:44px;cursor:pointer;font-size:15px;padding:0 12px;white-space:nowrap}
 .card{background:var(--card);border-radius:22px;padding:clamp(16px,4vw,28px);box-shadow:0 14px 40px rgba(0,0,0,.25)}
 .hide{display:none!important}
 h2{margin:0 0 8px;font-size:clamp(22px,4.5vw,30px);line-height:1.15}
+h3{margin:0 0 6px;font-size:21px;line-height:1.2}
 p{margin:0 0 12px}
 .muted{color:var(--muted)}
-.big{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#14213d;font-weight:800;font-size:20px;cursor:pointer;box-shadow:0 5px 0 #d9a21c}
+.big{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#14213d;font-weight:800;font-size:20px;cursor:pointer;box-shadow:0 5px 0 #d9a21c;margin-top:12px}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a21c}
-.ghost{background:#eef3fa;box-shadow:0 5px 0 #c9d5e6}
+.ghost{background:var(--soft);box-shadow:0 5px 0 #c9d5e6}
 input[type=text]{width:100%;min-height:54px;border:3px solid #d6e0ee;border-radius:16px;padding:8px 16px;font-size:20px;margin:6px 0 4px;outline:none}
 input[type=text]:focus{border-color:var(--tr)}
 .err{color:var(--bad);min-height:26px;font-size:15px}
-.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
-.types div{border-radius:14px;padding:10px 12px;color:#fff;font-size:15px;line-height:1.4}
-.types b{display:block;font-size:18px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.big,.ans{transition:none!important}}
 </style>
@@ -44,39 +42,110 @@ input[type=text]:focus{border-color:var(--tr)}
 <body>
 <div class="wrap">
 <header>
-  <h1>سباق <span>أشكال الحركة</span></h1>
-  <button class="iconbtn" id="mute" aria-label="الصوت">🔊 الصوت</button>
+  <h1>غرف <span>العلوم</span></h1>
+  <button class="iconbtn" id="mute">🔊 الصوت</button>
 </header>
 
-<!-- شاشة البداية -->
-<section class="card" id="sStart">
-  <h2>أهلاً بكِ في السباق!</h2>
-  <p class="muted">ستشاهدين ١٠ مشاهد متحركة. في كل مشهد اختاري نوع الحركة الصحيح خلال ٢٠ ثانية. كل إجابة صحيحة = ١٠ نقاط، وكلما أسرعتِ حصلتِ على نقاط إضافية حتى ٥.</p>
-  <div class="types">
-    <div style="background:var(--tr)"><b>انتقالية</b>ينتقل الجسم كله من مكان إلى آخر</div>
-    <div style="background:var(--ci)"><b>دائرية</b>يتحرك الجسم في مسار دائري حول مركز خارجه</div>
-    <div style="background:var(--ro)"><b>دورانية</b>يدور الجسم حول محور يمر فيه نفسه</div>
-    <div style="background:var(--vi)"><b>اهتزازية</b>يتحرك ذهاباً وإياباً حول موضع سكونه</div>
-  </div>
+<!-- اختيار الغرفة -->
+<style>
+.rooms{display:grid;gap:12px;margin-top:10px}
+.room{display:flex;align-items:center;gap:14px;text-align:right;width:100%;border:0;border-radius:18px;padding:14px 16px;color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);min-height:84px}
+.room .ic{font-size:40px;line-height:1;flex:none}
+.room b{display:block;font-size:21px;line-height:1.25}
+.room small{font-size:15px;opacity:.92;line-height:1.35;display:block}
+.room:disabled{cursor:not-allowed;filter:grayscale(.85);opacity:.7;box-shadow:none}
+.lock{margin-inline-start:auto;background:rgba(0,0,0,.25);border-radius:99px;padding:2px 12px;font-size:14px;white-space:nowrap;flex:none}
+</style>
+<section class="card" id="sRooms">
+  <h2>اختاري الغرفة</h2>
+  <p class="muted">كل غرفة فيها سباق ولوحة صدارة خاصة بها.</p>
+  <div class="rooms" id="roomList"></div>
+</section>
+
+<!-- الاسم -->
+<style>
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.types div{border-radius:14px;padding:10px 12px;color:#fff;font-size:15px;line-height:1.4}
+.types b{display:block;font-size:18px}
+.backlink{background:none;border:0;color:var(--tr);font-weight:700;cursor:pointer;padding:6px 0;min-height:44px}
+</style>
+<section class="card hide" id="sName">
+  <button class="backlink" id="toRooms1">→ كل الغرف</button>
+  <h2 id="nTitle"></h2>
+  <p class="muted" id="nDesc"></p>
+  <div id="nExtra"></div>
   <label for="name"><b>اكتبي اسمك الثلاثي:</b></label>
   <input type="text" id="name" maxlength="30" autocomplete="off" placeholder="مثال: سارة أحمد خالد">
   <div class="err" id="nameErr"></div>
-  <button class="big" id="go">ابدئي السباق 🚀</button>
-  <button class="big ghost" id="showBoard" style="margin-top:14px">🏆 لوحة الصدارة</button>
+  <button class="big" id="go">ابدئي 🚀</button>
+  <button class="big ghost" id="showBoard">🏆 لوحة الصدارة</button>
 </section>
 
-<!-- شاشة الأسئلة -->
+<!-- المختبر -->
+<style>
+.exp{border:3px solid #e6ecf5;border-radius:18px;padding:14px;margin-bottom:16px}
+.exp .tag{display:inline-block;background:var(--tr);color:#fff;border-radius:99px;padding:0 12px;font-size:14px;margin-bottom:6px}
+.ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.ctrl{background:var(--soft);border-radius:14px;padding:8px 12px}
+.ctrl label{display:flex;justify-content:space-between;font-weight:700;font-size:16px}
+.ctrl input{width:100%;accent-color:var(--tr);height:32px}
+.logt{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.logt th{color:var(--muted);font-weight:700;font-size:13px;text-align:right;padding:4px}
+.logt td{padding:5px 4px;border-top:1px solid #e6ecf5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.conc{margin-top:10px;background:#fff8e0;border-radius:14px;padding:10px 12px}
+.conc .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.conc button{flex:1 1 120px;min-height:46px;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #e2d4a6;font-weight:800;cursor:pointer}
+.conc button.right{background:#d8f5e3;box-shadow:0 3px 0 var(--ok)}
+.conc button.wrong{background:#fde0e0;box-shadow:0 3px 0 var(--bad)}
+.conc .msg{margin-top:8px;font-size:16px}
+.small{min-height:48px;font-size:18px;margin-top:4px}
+</style>
+<section class="card hide" id="sLab">
+  <h2>🔬 المختبر: جرّبي بنفسك</h2>
+  <p class="muted">غيّري سرعة كل سيارة واضغطي «انطلقا!». جرّبي أكثر من مرة، ثم أجيبي عن سؤال الاستنتاج.</p>
+
+  <div class="exp">
+    <span class="tag">التجربة ١</span>
+    <h3>نفس المسافة (١٠٠ متر)، فما الذي يحدث للزمن؟</h3>
+    <div class="stage" id="lab1"></div>
+    <div class="ctrls">
+      <div class="ctrl"><label for="l1a"><span>🔴 الحمراء</span><span id="l1av"></span></label><input type="range" id="l1a" min="5" max="25" step="5" value="10"></div>
+      <div class="ctrl"><label for="l1b"><span>🔵 الزرقاء</span><span id="l1bv"></span></label><input type="range" id="l1b" min="5" max="25" step="5" value="20"></div>
+    </div>
+    <button class="big small" id="l1go">انطلقا! 🏁</button>
+    <table class="logt hide" id="l1log"><thead><tr><th>سرعة الحمراء</th><th>زمنها</th><th>سرعة الزرقاء</th><th>زمنها</th></tr></thead><tbody></tbody></table>
+    <div class="conc hide" id="l1c"></div>
+  </div>
+
+  <div class="exp">
+    <span class="tag">التجربة ٢</span>
+    <h3>نفس الزمن (٥ ثوانٍ)، فما الذي يحدث للمسافة؟</h3>
+    <div class="stage" id="lab2"></div>
+    <div class="ctrls">
+      <div class="ctrl"><label for="l2a"><span>🔴 الحمراء</span><span id="l2av"></span></label><input type="range" id="l2a" min="5" max="25" step="5" value="10"></div>
+      <div class="ctrl"><label for="l2b"><span>🔵 الزرقاء</span><span id="l2bv"></span></label><input type="range" id="l2b" min="5" max="25" step="5" value="20"></div>
+    </div>
+    <button class="big small" id="l2go">انطلقا! ⏱️</button>
+    <table class="logt hide" id="l2log"><thead><tr><th>سرعة الحمراء</th><th>مسافتها</th><th>سرعة الزرقاء</th><th>مسافتها</th></tr></thead><tbody></tbody></table>
+    <div class="conc hide" id="l2c"></div>
+  </div>
+
+  <button class="big" id="toRace">جاهزة للسباق 🏆</button>
+</section>
+
+<!-- الأسئلة -->
 <style>
 .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
-.pill{background:#eef3fa;border-radius:999px;padding:2px 14px;font-size:16px;white-space:nowrap}
+.pill{background:var(--soft);border-radius:999px;padding:2px 14px;font-size:16px;white-space:nowrap}
 .pill.sc{background:var(--acc)}
 .timer{height:12px;background:#e6ecf5;border-radius:99px;overflow:hidden;margin-bottom:12px}
 .timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--bad),var(--acc) 35%,var(--ok));border-radius:99px;transform-origin:right}
 .stage{border-radius:18px;overflow:hidden;background:#dfeefe;aspect-ratio:16/10;border:4px solid #e6ecf5}
 .stage svg{display:block;width:100%;height:100%}
 .q{font-size:clamp(20px,4.4vw,26px);font-weight:800;line-height:1.3;margin:14px 0 12px;text-wrap:balance}
+.hint{font-size:15px;color:var(--muted);margin:-6px 0 10px}
 .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.ans{min-height:64px;border:0;border-radius:16px;color:#fff;font-weight:800;font-size:clamp(19px,4.4vw,24px);cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .1s,opacity .2s}
+.ans{min-height:64px;border:0;border-radius:16px;color:#fff;font-weight:800;font-size:clamp(18px,4.2vw,23px);line-height:1.25;padding:6px 10px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .1s,opacity .2s}
 .ans:active{transform:translateY(3px)}
 .ans:disabled{cursor:default;opacity:.45}
 .ans.right{opacity:1;outline:5px solid var(--ok);outline-offset:2px}
@@ -85,32 +154,32 @@ input[type=text]:focus{border-color:var(--tr)}
 .fb.ok{background:#e3f7ea;color:#0f5c31}
 .fb.no{background:#fde8e8;color:#8a1c1f}
 .fb b{font-size:20px;display:block}
-#next{margin-top:12px}
 </style>
 <section class="card hide" id="sQuiz">
-  <div class="bar"><span class="pill" id="qNum">السؤال ١ من ١٠</span><span class="pill" id="tLeft">٢٠ ث</span><span class="pill sc" id="qScore">٠ نقطة</span></div>
+  <div class="bar"><span class="pill" id="qNum"></span><span class="pill" id="tLeft"></span><span class="pill sc" id="qScore"></span></div>
   <div class="timer"><i id="tBar"></i></div>
   <div class="stage" id="stage"></div>
   <div class="q" id="qText"></div>
+  <div class="hint hide" id="qHint">توقّعي الإجابة، وبعدها شاهدي ما يحدث 👀</div>
   <div class="answers" id="answers"></div>
   <div class="fb hide" id="fb"></div>
   <button class="big hide" id="next">التالي ←</button>
 </section>
 
-<!-- شاشة النتيجة ولوحة الصدارة -->
+<!-- النتيجة -->
 <style>
 .res{text-align:center}
 .medal{font-size:64px;line-height:1}
 .score{font-size:clamp(44px,10vw,64px);font-weight:800;color:var(--tr);line-height:1.1}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
-.stats div{background:#eef3fa;border-radius:14px;padding:8px 4px;font-size:14px}
+.stats div{background:var(--soft);border-radius:14px;padding:8px 4px;font-size:14px}
 .stats b{display:block;font-size:22px}
 .rank{background:var(--acc);border-radius:16px;padding:10px;font-weight:800;font-size:22px;margin-bottom:16px}
-table{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0 16px}
-th{color:var(--muted);font-weight:700;font-size:14px;text-align:right;padding:6px}
-td{padding:8px 6px;border-top:1px solid #e6ecf5}
-td.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
-tr.me td{background:#fff4cf;font-weight:800}
+.board{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0 6px}
+.board th{color:var(--muted);font-weight:700;font-size:14px;text-align:right;padding:6px}
+.board td{padding:8px 6px;border-top:1px solid #e6ecf5}
+.board td.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.board tr.me td{background:#fff4cf;font-weight:800}
 .note{font-size:14px;color:var(--muted)}
 </style>
 <section class="card hide" id="sResult">
@@ -124,14 +193,15 @@ tr.me td{background:#fff4cf;font-weight:800}
       <div><b id="rTime">0</b>الوقت الكلي</div>
       <div><b id="rWrong">0</b>إجابات خاطئة</div>
     </div>
-    <div class="rank" id="rRank">جارٍ حساب ترتيبك…</div>
+    <div class="rank" id="rRank"></div>
   </div>
   <div id="boardBox"></div>
   <button class="big" id="again">متسابقة جديدة</button>
+  <button class="big ghost" id="toRooms2">غرفة أخرى</button>
 </section>
 
 <section class="card hide" id="sBoard">
-  <h2>🏆 لوحة الصدارة</h2>
+  <h2 id="bTitle">🏆 لوحة الصدارة</h2>
   <div id="boardOnly"></div>
   <button class="big ghost" id="back">رجوع</button>
 </section>
@@ -140,23 +210,23 @@ tr.me td{background:#fff4cf;font-weight:800}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script>
 {
-/* ===== ضعي هنا بيانات مشروع Supabase ===== */
+/* ===== بيانات Supabase ===== */
 const SUPABASE_URL = "https://jhvuahbcbopjwrtjghqz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_gXmyl98P0AlqJ3trM0c-oA_qNR25QGP";
 const TABLE = "motion_scores";
-const ROOM = "motion";       // اسم الغرفة: كل غرفة لها ترتيب خاص
-/* ========================================= */
-
 const QCOUNT = 10, QTIME = 20000;
-const TYPES = {
-  tr:{n:"انتقالية", c:"var(--tr)", d:"ينتقل الجسم كله من مكان إلى مكان آخر."},
-  ci:{n:"دائرية",   c:"var(--ci)", d:"يتحرك الجسم في مسار دائري حول مركز يقع خارج الجسم."},
-  ro:{n:"دورانية",  c:"var(--ro)", d:"يدور الجسم حول محور يمر فيه نفسه، ويبقى في مكانه."},
-  vi:{n:"اهتزازية", c:"var(--vi)", d:"يتحرك الجسم ذهاباً وإياباً حول موضع سكونه."}
-};
-const ORDER = ["tr","ci","ro","vi"];
 
-/* أدوات رسم */
+/* ===== أدوات عامة ===== */
+const $ = id => document.getElementById(id);
+const ar = n => String(n).replace(/\./g,"٫").replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const r1 = n => Math.round(n*10)/10;
+const fmtTime = ms => { const s = Math.round(ms/1000); return s >= 60 ? `${ar(Math.floor(s/60))}:${ar(String(s%60).padStart(2,"0"))} د` : `${ar(s)} ث`; };
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PAL = ["#2f80ed","#f2994a","#e84393","#14a99a"];
+
+/* أدوات رسم مشاهد الحركة */
 const A = (type, vals, dur, extra="") => `<animateTransform attributeName="transform" type="${type}" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`;
 const SW = 'calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"';
 const svg = s => `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img">${s}</svg>`;
@@ -167,7 +237,17 @@ const spin = (dur, dir=1, cx=160, cy=100) => A("rotate", `0 ${cx} ${cy};${360*di
 const ring = (r, n, dur, col) => `<g>${spin(dur,-1)}${Array.from({length:n},(_, i)=>{const a=i*2*Math.PI/n;return `<circle cx="${(160+r*Math.cos(a)).toFixed(1)}" cy="${(100+r*Math.sin(a)).toFixed(1)}" r="5" fill="${col}" stroke="#9aa" stroke-width="1"/>`}).join("")}</g>`;
 const blobs = dx => `<g transform="translate(${dx} 0)"><path d="M100 60c15-10 35-5 38 10s-10 25-5 40-20 20-30 5-20-45-3-55z" fill="#3fae5a"/><path d="M170 50c20 0 30 15 22 30s5 30-10 40-25-10-20-30-12-40 8-40z" fill="#3fae5a"/><path d="M215 120c10-5 22 0 20 12s-15 12-20 4z" fill="#3fae5a"/></g>`;
 
-const SCENES = [
+/* =====================================================
+   الغرفة ١: أشكال الحركة
+   ===================================================== */
+const TYPES = {
+  tr:{n:"انتقالية", c:"var(--tr)", d:"ينتقل الجسم كله من مكان إلى مكان آخر."},
+  ci:{n:"دائرية",   c:"var(--ci)", d:"يتحرك الجسم في مسار دائري حول مركز يقع خارج الجسم."},
+  ro:{n:"دورانية",  c:"var(--ro)", d:"يدور الجسم حول محور يمر فيه نفسه، ويبقى في مكانه."},
+  vi:{n:"اهتزازية", c:"var(--vi)", d:"يتحرك الجسم ذهاباً وإياباً حول موضع سكونه."}
+};
+const ORDER = ["tr","ci","ro","vi"];
+const MOTION = [
 /* ---------- انتقالية ---------- */
 {t:"tr", q:"ما نوع حركة السيارة على الطريق المستقيم؟", e:"السيارة كلها تنتقل من مكان إلى مكان آخر على الطريق.",
  s:svg(`${sky()}<rect y="150" width="320" height="50" fill="#566"/><path d="M0 176H320" stroke="#fff" stroke-width="4" stroke-dasharray="20 16"/>
@@ -255,14 +335,169 @@ const SCENES = [
  <g>${A("rotate","35 170 100;-25 170 100;35 170 100",.4)}<path d="M170 100C200 70 240 70 260 80C230 92 200 100 170 104Z" fill="#14a99a"/></g>
  <ellipse cx="160" cy="106" rx="26" ry="16" fill="#0f7f73"/><circle cx="184" cy="96" r="11" fill="#0f7f73"/><circle cx="187" cy="93" r="2.5" fill="#fff"/><path d="M194 96l10 3-10 3z" fill="#ffc83d"/>`)}
 ];
+function motionQuestions(){
+  return pick(MOTION.map(m => ({ cat:m.t, s:m.s, q:m.q, ans:m.t,
+    opts: shuffle(ORDER).map(k => ({k, l:TYPES[k].n, c:TYPES[k].c})),
+    e: m.e + " الحركة " + TYPES[m.t].n + ": " + TYPES[m.t].d })), 2);
+}
 
-/* ===== أدوات ===== */
-const $ = id => document.getElementById(id);
-const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
-const fmtTime = ms => { const s = Math.round(ms/1000); return s >= 60 ? `${ar(Math.floor(s/60))}:${ar(String(s%60).padStart(2,"0"))} د` : `${ar(s)} ث`; };
-const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-const show = id => { for (const s of ["sStart","sQuiz","sResult","sBoard"]) $(s).classList.toggle("hide", s!==id); window.scrollTo(0,0); };
+/* =====================================================
+   محرك السباق (للمختبر وغرفة السرعة)
+   كل مسار: {e:رمز, n:اسم, info:نص, v:سرعة, dur:مدة الحركة, res:نتيجة تظهر بعد السباق}
+   ===================================================== */
+const LANE_Y = [50, 128], START_X = 268, END_X = 44;
+function raceSVG(lanes, o={}){
+  const maxD = o.maxD || Math.max(...lanes.map(l => l.v*l.dur));
+  const fin = o.finish ? `<path d="M${END_X} 40V196" stroke="#14213d" stroke-width="4" stroke-dasharray="8 6"/><text x="${END_X}" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d">النهاية</text>` : "";
+  return `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" direction="rtl" data-maxd="${maxD}">
+  <rect width="320" height="200" fill="#bfe3a8"/>
+  ${lanes.map((l,i)=>{const y=LANE_Y[i];return `<rect x="0" y="${y}" width="320" height="64" fill="${i?"#7b8aa0":"#8b98ab"}"/><path d="M0 ${y+32}H320" stroke="#fff" stroke-opacity=".5" stroke-dasharray="12 10"/>
+   <text x="312" y="${y+16}" text-anchor="start" font-size="13" font-weight="700" fill="#fff">${esc(l.n)}${l.info?" — "+esc(l.info):""}</text>
+   <text class="res" data-i="${i}" x="8" y="${y+16}" text-anchor="end" font-size="14" font-weight="800" fill="#ffc83d"></text>
+   <g class="mv" data-i="${i}"><text x="${START_X-10}" y="${y+50}" font-size="30">${l.e}</text></g>`}).join("")}
+  <path d="M${START_X+28} 40V196" stroke="#fff" stroke-width="3"/>
+  ${fin}
+  <rect x="96" y="4" width="128" height="26" rx="13" fill="#14213d"/><text class="clk" x="160" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">⏱️ ${ar(0)} ${o.unit||"ث"}</text>
+  </svg>`;
+}
+let raceRAF = null;
+function runRace(box, lanes, o={}, done){
+  cancelAnimationFrame(raceRAF);
+  const s = box.querySelector("svg"); if (!s) return;
+  const maxD = +s.dataset.maxd, L = START_X - END_X;
+  const maxDur = Math.max(...lanes.map(l=>l.dur));
+  const real = o.real || 3.2;                       // ثوانٍ حقيقية لأطول حركة
+  const mv = [...s.querySelectorAll(".mv")], rs = [...s.querySelectorAll(".res")], clk = s.querySelector(".clk");
+  rs.forEach(r => r.textContent = "");
+  const shown = new Set(), t0 = performance.now();
+  const step = now => {
+    const sim = Math.min(maxDur, (now - t0)/1000 * maxDur/real);
+    lanes.forEach((l,i) => {
+      const d = l.v * Math.min(sim, l.dur);
+      mv[i].setAttribute("transform", `translate(${-(d/maxD*L).toFixed(1)} 0)`);
+      if (sim >= l.dur && !shown.has(i)) { shown.add(i); rs[i].textContent = l.res || ""; }
+    });
+    clk.textContent = `⏱️ ${ar(o.whole ? Math.round(sim) : r1(sim))} ${o.unit||"ث"}`;
+    if (sim < maxDur) raceRAF = requestAnimationFrame(step); else if (done) done();
+  };
+  raceRAF = requestAnimationFrame(step);
+}
 
+/* =====================================================
+   الغرفة ٢: السرعة والزمن والمسافة (بدون قانون)
+   ===================================================== */
+const D = 100, T = 5;
+const pDist = (a,b,hide) => [a,b].map(x => ({e:x.e,n:x.n, info: hide?"":`السرعة ${ar(x.v)} م/ث`, v:x.v, dur:D/x.v, res:`وصل بعد ${ar(r1(D/x.v))} ث`}));
+const pTime = (a,b,hide) => [a,b].map(x => ({e:x.e,n:x.n, info: hide?"":`السرعة ${ar(x.v)} م/ث`, v:x.v, dur:T, res: hide?"":`قطع ${ar(x.v*T)} م`}));
+const pGivenT = (a,b) => [a,b].map(x => ({e:x.e,n:x.n, info:`الزمن ${ar(x.t)} ث`, v:D/x.t, dur:x.t, res:`وصل بعد ${ar(x.t)} ث`}));
+const pGivenD = (a,b) => [a,b].map(x => ({e:x.e,n:x.n, info:`المسافة ${ar(x.d)} م`, v:x.d/T, dur:T, res:`قطع ${ar(x.d)} م`}));
+const twoOpts = (lanes, third) => [{k:"a",l:lanes[0].n},{k:"b",l:lanes[1].n},{k:"eq",l:third}];
+
+const EX = {
+  dist:"عندما تكون المسافة نفسها: كلما زادت السرعة قلّ الزمن اللازم لقطعها.",
+  time:"عندما يكون الزمن نفسه: كلما زادت السرعة زادت المسافة المقطوعة.",
+  givT:"قطعا نفس المسافة؛ فالذي احتاج زمناً أقل هو الأسرع.",
+  givD:"تحركا نفس الزمن؛ فالذي قطع مسافة أكبر هو الأسرع."
+};
+function raceQ(cat, q, lanes, ansK, third, e, o={}){
+  return {cat, race:true, lanes, raceOpt:o, q, ans:ansK, e, opts:twoOpts(lanes, third), s:raceSVG(lanes,o)};
+}
+const SPEED_POOL = () => [
+  // نفس المسافة: من يصل أولاً؟
+  raceQ("dist","سباق ١٠٠ متر: من يصل إلى النهاية أولاً؟", pDist({e:"🐆",n:"الفهد",v:30},{e:"🐎",n:"الحصان",v:18}), "a","يصلان معاً", EX.dist, {finish:true}),
+  raceQ("dist","سباق ١٠٠ متر: من يصل إلى النهاية أولاً؟", pDist({e:"🐢",n:"السلحفاة",v:3},{e:"🐇",n:"الأرنب",v:12}), "b","يصلان معاً", EX.dist, {finish:true}),
+  raceQ("dist","سباق ١٠٠ متر: من تحتاج زمناً أقل؟", pDist({e:"🚲",n:"الدراجة",v:8},{e:"🚗",n:"السيارة",v:25}), "b","تحتاجان نفس الزمن", EX.dist, {finish:true}),
+  raceQ("dist","ريم مشت إلى المدرسة، وسارة ركبت الحافلة من نفس الحي. من تصل أولاً؟", pDist({e:"🚶",n:"ريم (مشياً)",v:2},{e:"🚌",n:"سارة (بالحافلة)",v:12},true), "b","تصلان معاً", "الحافلة أسرع من المشي، وبما أن المسافة نفسها فإن سارة تحتاج زمناً أقل.", {finish:true}),
+  // نفس الزمن: من يقطع مسافة أكبر؟
+  raceQ("time","تحركا معاً لمدة ٥ ثوانٍ. من قطع مسافة أكبر؟", pTime({e:"🚲",n:"الدراجة",v:6},{e:"🚌",n:"الحافلة",v:20}), "b","قطعا نفس المسافة", EX.time),
+  raceQ("time","انطلقا معاً لمدة ٥ ثوانٍ. من قطع مسافة أكبر؟", pTime({e:"🐎",n:"الحصان",v:16},{e:"🐄",n:"البقرة",v:4}), "a","قطعا نفس المسافة", EX.time),
+  raceQ("time","سيارة سريعة وسيارة بطيئة تحركتا نفس الزمن. أيهما قطعت مسافة أكبر؟", pTime({e:"🚙",n:"البطيئة",v:6},{e:"🏎️",n:"السريعة",v:24},true), "b","قطعتا نفس المسافة", EX.time),
+  {cat:"time", race:true, raceOpt:{unit:"د", whole:true}, q:"تمشي ريم بنفس السرعة كل يوم. يوم السبت مشت ١٠ دقائق، ويوم الأحد مشت ٢٠ دقيقة. في أي يوم قطعت مسافة أكبر؟",
+   lanes:[{e:"🚶",n:"السبت",info:"١٠ دقائق",v:1,dur:10,res:""},{e:"🚶",n:"الأحد",info:"٢٠ دقيقة",v:1,dur:20,res:""}],
+   ans:"b", opts:[{k:"a",l:"السبت"},{k:"b",l:"الأحد"},{k:"eq",l:"نفس المسافة"}], e:"عندما تبقى السرعة نفسها: كلما زاد الزمن زادت المسافة المقطوعة."},
+  // زمن معطى: من الأسرع؟
+  raceQ("givT","قطعت سلمى وهدى ١٠٠ متر جرياً. من الأسرع؟", pGivenT({e:"🏃",n:"سلمى",t:15},{e:"🏃",n:"هدى",t:20}), "a","لهما نفس السرعة", EX.givT, {finish:true}),
+  raceQ("givT","قطعت سيارتان نفس المسافة. أيهما الأسرع؟", pGivenT({e:"🚗",n:"الحمراء",t:12},{e:"🚙",n:"الزرقاء",t:8}), "b","لهما نفس السرعة", EX.givT, {finish:true}),
+  // مسافة معطاة: من الأسرع؟
+  raceQ("givD","خلال ٥ ثوانٍ قطع الكلب ٦٠ م والقطة ٤٠ م. من الأسرع؟", pGivenD({e:"🐕",n:"الكلب",d:60},{e:"🐈",n:"القطة",d:40}), "a","لهما نفس السرعة", EX.givD),
+  raceQ("givD","خلال نفس الزمن قطع رامي بدراجته ٥٠ م وسامي ٩٠ م. من الأسرع؟", pGivenD({e:"🚲",n:"رامي",d:50},{e:"🚲",n:"سامي",d:90}), "b","لهما نفس السرعة", EX.givD),
+  // استنتاج
+  ...[
+    ["زادت السرعة، وبقيت المسافة نفسها. فإن الزمن اللازم…","يقل","dist"],
+    ["قلّت السرعة، وبقيت المسافة نفسها. فإن الزمن اللازم…","يزيد","dist"],
+    ["زادت السرعة، وبقي الزمن نفسه. فإن المسافة المقطوعة…","تزيد","time"],
+    ["قلّت السرعة، وبقي الزمن نفسه. فإن المسافة المقطوعة…","تقل","time"]
+  ].map(([q,a,ex]) => {
+    const fem = a.startsWith("ت"), o = fem ? ["تزيد","تقل","لا تتغير"] : ["يزيد","يقل","لا يتغير"];
+    return {cat:"conc", q, ans:a, e:EX[ex], opts:o.map(x=>({k:x,l:x})), s:concSVG(q)};
+  })
+];
+function concSVG(q){
+  const up = q.startsWith("زادت");
+  const what = q.includes("الزمن اللازم") ? "⏱️ الزمن" : "📏 المسافة";
+  const fixed = q.includes("الزمن اللازم") ? "📏 المسافة ثابتة" : "⏱️ الزمن ثابت";
+  return svg(`${sky("#fff4d6")}
+  <rect x="172" y="40" width="130" height="120" rx="18" fill="#2f80ed"/><text x="237" y="82" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">🚗 السرعة</text>
+  <text x="237" y="135" text-anchor="middle" font-size="46" font-weight="800" fill="#ffc83d">${up?"⬆":"⬇"}</text>
+  <rect x="18" y="40" width="130" height="120" rx="18" fill="#e84393"/><text x="83" y="82" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">${what}</text>
+  <text x="83" y="138" text-anchor="middle" font-size="50" font-weight="800" fill="#fff">؟</text>
+  <text x="160" y="188" text-anchor="middle" font-size="15" font-weight="700" fill="#14213d">${fixed}</text>`);
+}
+function speedQuestions(){ return pick(SPEED_POOL(), 2); }
+
+/* =====================================================
+   الغرفة ٣: قانون السرعة (مقفلة حالياً)
+   ===================================================== */
+function lawQuestions(){
+  const out = [], kinds = shuffle(["v","v","v","v","d","d","d","t","t","t"]);
+  const who = [["🚗","سيارة"],["🚲","دراجة"],["🏃","عدّاءة"],["🚌","حافلة"],["🐎","حصان"]];
+  for (const k of kinds){
+    const v = rnd([2,3,4,5,6,8,10,12,15,20]), t = rnd([2,4,5,10]), d = v*t;
+    const [e,n] = rnd(who);
+    let q, ans, unit, wrong;
+    if (k==="v"){ q=`قطعت ${n} مسافة ${ar(d)} م في ${ar(t)} ث. كم سرعتها؟`; ans=v; unit="م/ث"; wrong=[d*t, d+t, d-t]; }
+    if (k==="d"){ q=`تتحرك ${n} بسرعة ${ar(v)} م/ث لمدة ${ar(t)} ث. كم المسافة التي تقطعها؟`; ans=d; unit="م"; wrong=[v+t, d+v, Math.round(v/t)||1]; }
+    if (k==="t"){ q=`تتحرك ${n} بسرعة ${ar(v)} م/ث. كم ثانية تحتاج لتقطع ${ar(d)} م؟`; ans=t; unit="ث"; wrong=[d*v, d+v, d-v]; }
+    const set = [...new Set([ans, ...wrong.filter(x=>x>0&&x!==ans)])];
+    let add = 1; while (set.length < 4){ if (!set.includes(ans+add)) set.push(ans+add); add++; }
+    const law = k==="v" ? "السرعة = المسافة ÷ الزمن" : k==="d" ? "المسافة = السرعة × الزمن" : "الزمن = المسافة ÷ السرعة";
+    out.push({ q, ans:String(ans), opts: shuffle(set.slice(0,4)).map(x=>({k:String(x), l:`${ar(x)} ${unit}`})),
+      e:`${law}، والإجابة ${ar(ans)} ${unit}.`,
+      s: svg(`${sky("#e9f3ff")}<rect y="120" width="320" height="50" fill="#8b98ab"/><path d="M0 145H320" stroke="#fff" stroke-dasharray="12 10"/>
+        <text x="250" y="140" font-size="36">${e}</text><path d="M240 100H60" stroke="#14213d" stroke-width="3"/><path d="M60 100l12-7v14z" fill="#14213d"/>
+        <text x="150" y="88" text-anchor="middle" font-size="18" font-weight="800" fill="#14213d">${k==="d"?"المسافة = ؟":`المسافة ${ar(d)} م`}</text>
+        <text x="80" y="40" text-anchor="middle" font-size="18" font-weight="800" fill="#e84393">⏱️ ${k==="t"?"؟":ar(t)+" ث"}</text>
+        <text x="240" y="40" text-anchor="middle" font-size="18" font-weight="800" fill="#2f80ed">🚀 ${k==="v"?"؟":ar(v)+" م/ث"}</text>`)});
+  }
+  return out;
+}
+
+/* =====================================================
+   الغرف — لفتح غرفة مقفلة غيّري locked: true إلى locked: false
+   ===================================================== */
+const ROOMS = [
+  {id:"motion", icon:"🌀", name:"أشكال الحركة", col:"#2f80ed", locked:false,
+   desc:"ستشاهدين ١٠ مشاهد متحركة. اختاري نوع الحركة الصحيح خلال ٢٠ ثانية. كل إجابة صحيحة = ١٠ نقاط، وكلما أسرعتِ حصلتِ على نقاط إضافية حتى ٥.",
+   extra:`<div class="types"><div style="background:var(--tr)"><b>انتقالية</b>ينتقل الجسم كله من مكان إلى آخر</div><div style="background:var(--ci)"><b>دائرية</b>يتحرك الجسم في مسار دائري حول مركز خارجه</div><div style="background:var(--ro)"><b>دورانية</b>يدور الجسم حول محور يمر فيه نفسه</div><div style="background:var(--vi)"><b>اهتزازية</b>يتحرك ذهاباً وإياباً حول موضع سكونه</div></div>`,
+   make: motionQuestions},
+  {id:"speed", icon:"🚗", name:"السرعة والزمن والمسافة", col:"#e84393", locked:false, lab:true,
+   desc:"أولاً جرّبي بنفسك في المختبر، ثم ادخلي السباق: ١٠ أسئلة، ٢٠ ثانية لكل سؤال. بعد كل إجابة شاهدي السباق لتتأكدي!",
+   extra:"", make: speedQuestions},
+  {id:"law", icon:"🧮", name:"قانون السرعة", col:"#14a99a", locked:true,
+   desc:"مسائل على قانون السرعة: السرعة = المسافة ÷ الزمن. ١٠ أسئلة، ٢٠ ثانية لكل سؤال.",
+   extra:"", make: lawQuestions}
+];
+
+function pick(pool, per){
+  const cats = [...new Set(pool.map(p=>p.cat))];
+  let chosen = [];
+  cats.forEach(c => chosen.push(...shuffle(pool.filter(p=>p.cat===c)).slice(0,per)));
+  chosen = shuffle(chosen).slice(0, QCOUNT);
+  chosen.push(...shuffle(pool.filter(p=>!chosen.includes(p))).slice(0, QCOUNT-chosen.length));
+  return shuffle(chosen);
+}
+
+/* ===== الصوت ===== */
 let muted = false;
 try { muted = localStorage.getItem("mg_mute")==="1"; } catch(e){}
 const setMuteBtn = () => $("mute").textContent = muted ? "🔇 الصوت" : "🔊 الصوت";
@@ -273,84 +508,146 @@ function beep(ok){
   if (muted) return;
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    const notes = ok ? [523,659,784] : [300,220];
-    notes.forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type = ok?"triangle":"sawtooth"; o.frequency.value=f;
+    (ok ? [523,659,784] : [300,220]).forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type = ok?"triangle":"sawtooth"; o.frequency.value=f;
       const t=actx.currentTime+i*0.11; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
       o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.22); });
   }catch(e){}
 }
 
 const sb = (SUPABASE_URL && SUPABASE_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const show = id => { for (const s of ["sRooms","sName","sLab","sQuiz","sResult","sBoard"]) $(s).classList.toggle("hide", s!==id); window.scrollTo(0,0); };
 
-/* ===== اللعبة ===== */
-let G = null, tick = null;
-
-function pickQuestions(){
-  const byType = t => shuffle(SCENES.filter(s=>s.t===t));
-  let chosen = [];
-  ORDER.forEach(t => chosen.push(...byType(t).slice(0,2)));          // سؤالان على الأقل من كل نوع
-  const rest = shuffle(SCENES.filter(s=>!chosen.includes(s)));
-  chosen.push(...rest.slice(0, QCOUNT - chosen.length));
-  return shuffle(chosen);
+/* ===== اختيار الغرفة ===== */
+let ROOM = null, G = null, tick = null;
+$("roomList").innerHTML = ROOMS.map((r,i)=>`<button class="room" data-i="${i}" style="background:${r.col}" ${r.locked?"disabled":""}><span class="ic">${r.icon}</span><span><b>${r.name}</b><small>${r.locked?"ستُفتح قريباً":(r.lab?"مختبر + سباق":"سباق")}</small></span>${r.locked?'<span class="lock">🔒 قريباً</span>':""}</button>`).join("");
+$("roomList").querySelectorAll(".room").forEach(b => b.onclick = () => openRoom(ROOMS[+b.dataset.i]));
+function openRoom(r){
+  if (r.locked) return;
+  ROOM = r;
+  $("nTitle").textContent = r.icon + " " + r.name;
+  $("nDesc").textContent = r.desc;
+  $("nExtra").innerHTML = r.extra;
+  $("go").textContent = r.lab ? "ادخلي المختبر 🔬" : "ابدئي السباق 🚀";
+  try { $("name").value = localStorage.getItem("mg_name") || ""; } catch(e){}
+  $("nameErr").textContent = "";
+  show("sName");
 }
+$("toRooms1").onclick = $("toRooms2").onclick = () => show("sRooms");
 
 $("go").onclick = () => {
   const name = $("name").value.trim().replace(/\s+/g," ");
   if (name.length < 2) { $("nameErr").textContent = "اكتبي اسمك أولاً (حرفان على الأقل)."; $("name").focus(); return; }
-  $("nameErr").textContent = "";
-  G = { name, qs: pickQuestions(), i: 0, score: 0, correct: 0, ms: 0 };
-  show("sQuiz"); showQ();
+  try { localStorage.setItem("mg_name", name); } catch(e){}
+  G = { name };
+  if (ROOM.lab) { initLab(); show("sLab"); } else startRace();
 };
 $("name").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
 
+/* ===== المختبر ===== */
+const labLanes = (exp, va, vb) => [{e:"🚗",n:"الحمراء",c:"#e5484d",v:va},{e:"🚙",n:"الزرقاء",v:vb}].map(x => exp===1
+  ? {e:x.e, n:x.n, info:`${ar(x.v)} م/ث`, v:x.v, dur:D/x.v, res:`${ar(r1(D/x.v))} ث`}
+  : {e:x.e, n:x.n, info:`${ar(x.v)} م/ث`, v:x.v, dur:T, res:`${ar(x.v*T)} م`});
+const LAB_CONC = {
+  1:{q:"استنتجي: عندما تكون المسافة نفسها، كلما زادت السرعة فإن الزمن…", o:["يزيد","يقل","لا يتغير"], a:"يقل", e:EX.dist},
+  2:{q:"استنتجي: عندما يكون الزمن نفسه، كلما زادت السرعة فإن المسافة…", o:["تزيد","تقل","لا تتغير"], a:"تزيد", e:EX.time}
+};
+const labRuns = {1:0, 2:0};
+function labDraw(exp){
+  const va = +$(`l${exp}a`).value, vb = +$(`l${exp}b`).value;
+  $(`l${exp}av`).textContent = `${ar(va)} م/ث`; $(`l${exp}bv`).textContent = `${ar(vb)} م/ث`;
+  const lanes = labLanes(exp, va, vb);
+  $(`lab${exp}`).innerHTML = raceSVG(lanes, exp===1 ? {finish:true, maxD:D} : {maxD:25*T});
+  return lanes;
+}
+function initLab(){
+  [1,2].forEach(exp => {
+    labRuns[exp] = 0;
+    $(`l${exp}log`).classList.add("hide"); $(`l${exp}log`).querySelector("tbody").innerHTML = "";
+    $(`l${exp}c`).classList.add("hide");
+    labDraw(exp);
+    $(`l${exp}a`).oninput = $(`l${exp}b`).oninput = () => labDraw(exp);
+    $(`l${exp}go`).onclick = () => {
+      const lanes = labDraw(exp);
+      $(`l${exp}go`).disabled = true;
+      runRace($(`lab${exp}`), lanes, {real: exp===1 ? 3.5 : 3}, () => {
+        $(`l${exp}go`).disabled = false;
+        const tr = document.createElement("tr");
+        [`${ar(lanes[0].v)} م/ث`, lanes[0].res, `${ar(lanes[1].v)} م/ث`, lanes[1].res].forEach(c => { const td=document.createElement("td"); td.textContent=c; tr.appendChild(td); });
+        $(`l${exp}log`).querySelector("tbody").appendChild(tr);
+        $(`l${exp}log`).classList.remove("hide");
+        if (++labRuns[exp] === 2) showConc(exp);
+      });
+    };
+  });
+}
+function showConc(exp){
+  const c = LAB_CONC[exp], box = $(`l${exp}c`);
+  box.innerHTML = `<b></b><div class="opts">${c.o.map(x=>`<button data-k="${x}">${x}</button>`).join("")}</div><div class="msg"></div>`;
+  box.querySelector("b").textContent = c.q;
+  box.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const ok = b.dataset.k === c.a; beep(ok);
+    box.querySelectorAll("button").forEach(x => x.classList.remove("right","wrong"));
+    b.classList.add(ok ? "right" : "wrong");
+    box.querySelector(".msg").textContent = ok ? "أحسنتِ! " + c.e : "حاولي مرة أخرى، وارجعي إلى جدول نتائجك 🔍";
+  });
+  box.classList.remove("hide");
+}
+$("toRace").onclick = () => { cancelAnimationFrame(raceRAF); startRace(); };
+
+/* ===== السباق ===== */
+function startRace(){
+  Object.assign(G, { qs: ROOM.make(), i: 0, score: 0, correct: 0, ms: 0 });
+  show("sQuiz"); showQ();
+}
 function showQ(){
+  cancelAnimationFrame(raceRAF);
   const q = G.qs[G.i];
   $("qNum").textContent = `السؤال ${ar(G.i+1)} من ${ar(QCOUNT)}`;
   $("qScore").textContent = `${ar(G.score)} نقطة`;
   $("stage").innerHTML = q.s;
   $("qText").textContent = q.q;
+  $("qHint").classList.toggle("hide", !q.race);
   $("fb").classList.add("hide"); $("next").classList.add("hide");
-  $("answers").innerHTML = shuffle(ORDER).map(k=>`<button class="ans" data-k="${k}" style="background:${TYPES[k].c}">${TYPES[k].n}</button>`).join("");
-  $("answers").querySelectorAll(".ans").forEach(b => b.onclick = () => answer(b.dataset.k));
+  $("answers").innerHTML = q.opts.map((o,i)=>`<button class="ans" data-k="${esc(o.k)}" style="background:${o.c||PAL[i%4]}"></button>`).join("");
+  $("answers").querySelectorAll(".ans").forEach((b,i) => { b.textContent = q.opts[i].l; b.onclick = () => answer(b.dataset.k); });
   G.t0 = performance.now();
   clearInterval(tick);
   tick = setInterval(() => {
-    const el = performance.now() - G.t0, left = Math.max(0, QTIME - el);
+    const left = Math.max(0, QTIME - (performance.now() - G.t0));
     $("tBar").style.transform = `scaleX(${left/QTIME})`;
     $("tLeft").textContent = `${ar(Math.ceil(left/1000))} ث`;
     if (left <= 0) answer(null);
   }, 100);
 }
-
 function answer(k){
   clearInterval(tick);
   const q = G.qs[G.i], el = Math.min(QTIME, performance.now() - G.t0);
   G.ms += el;
-  const ok = k === q.t;
+  const ok = k === q.ans;
   let gained = 0;
   if (ok){ gained = 10 + Math.round(5 * (QTIME - el) / QTIME); G.score += gained; G.correct++; }
   $("answers").querySelectorAll(".ans").forEach(b => {
     b.disabled = true;
-    if (b.dataset.k === q.t) b.classList.add("right");
-    else if (b.dataset.k === k) b.classList.add("wrong");
+    if (b.dataset.k === q.ans) b.classList.add("right"); else if (b.dataset.k === k) b.classList.add("wrong");
   });
+  const right = q.opts.find(o => o.k === q.ans).l;
   const fb = $("fb");
   fb.className = "fb " + (ok ? "ok" : "no");
-  const head = ok ? `أحسنتِ! +${ar(gained)} نقطة` : (k===null ? `انتهى الوقت! الإجابة: ${TYPES[q.t].n}` : `الإجابة الصحيحة: ${TYPES[q.t].n}`);
-  fb.innerHTML = `<b></b><span></span>`;
-  fb.querySelector("b").textContent = head;
-  fb.querySelector("span").textContent = q.e + " الحركة " + TYPES[q.t].n + ": " + TYPES[q.t].d;
+  fb.innerHTML = "<b></b><span></span>";
+  fb.querySelector("b").textContent = ok ? `أحسنتِ! +${ar(gained)} نقطة` : (k===null ? `انتهى الوقت! الإجابة: ${right}` : `الإجابة الصحيحة: ${right}`);
+  fb.querySelector("span").textContent = q.e;
   $("qScore").textContent = `${ar(G.score)} نقطة`;
   beep(ok);
-  const last = G.i === QCOUNT-1;
-  $("next").textContent = last ? "شوفي نتيجتك 🏁" : "التالي ←";
+  if (q.race) runRace($("stage"), q.lanes, q.raceOpt||{});
+  $("next").textContent = G.i === QCOUNT-1 ? "شوفي نتيجتك 🏁" : "التالي ←";
   $("next").classList.remove("hide");
   $("next").focus({preventScroll:true});
 }
-
 $("next").onclick = () => { G.i++; if (G.i < QCOUNT) showQ(); else finish(); };
 
+/* ===== النتيجة ولوحة الصدارة ===== */
 async function finish(){
+  cancelAnimationFrame(raceRAF);
   show("sResult");
   $("rName").textContent = G.name;
   $("rScore").textContent = ar(G.score);
@@ -363,46 +660,44 @@ async function finish(){
   $("rRank").textContent = "جارٍ حفظ نتيجتك وحساب ترتيبك…";
   try{
     const ms = Math.round(G.ms);
-    const ins = await sb.from(TABLE).insert({ room: ROOM, name: G.name, score: G.score, correct: G.correct, total_ms: ms }).select("id").single();
+    const ins = await sb.from(TABLE).insert({ room: ROOM.id, name: G.name, score: G.score, correct: G.correct, total_ms: ms }).select("id").single();
     if (ins.error) throw ins.error;
-    const better = await sb.from(TABLE).select("id", {count:"exact", head:true}).eq("room", ROOM).or(`score.gt.${G.score},and(score.eq.${G.score},total_ms.lt.${ms})`);
-    const all = await sb.from(TABLE).select("id", {count:"exact", head:true}).eq("room", ROOM);
+    const better = await sb.from(TABLE).select("id", {count:"exact", head:true}).eq("room", ROOM.id).or(`score.gt.${G.score},and(score.eq.${G.score},total_ms.lt.${ms})`);
+    const all = await sb.from(TABLE).select("id", {count:"exact", head:true}).eq("room", ROOM.id);
     if (better.error || all.error) throw (better.error || all.error);
     const rank = better.count + 1;
     $("rRank").textContent = `ترتيبك: ${ar(rank)} من ${ar(all.count)} مشاركة`;
-    if (rank===1) $("rMedal").textContent = "🥇"; else if (rank===2) $("rMedal").textContent = "🥈"; else if (rank===3) $("rMedal").textContent = "🥉";
+    if (rank <= 3) $("rMedal").textContent = ["🥇","🥈","🥉"][rank-1];
     await renderBoard($("boardBox"), ins.data.id);
   }catch(e){
     console.error(e);
     $("rRank").textContent = "تعذّر حفظ النتيجة، تأكدي من الإنترنت ثم صوّري هذه الشاشة.";
   }
 }
-
 async function renderBoard(box, myId){
   box.textContent = "";
   const msg = t => { const p=document.createElement("p"); p.className="note"; p.textContent=t; box.appendChild(p); };
   if (!sb){ msg("لم يتم ربط لوحة الصدارة بعد."); return; }
   msg("جارٍ التحميل…");
-  const { data, error } = await sb.from(TABLE).select("id,name,score,correct,total_ms").eq("room", ROOM).order("score",{ascending:false}).order("total_ms",{ascending:true}).limit(15);
+  const { data, error } = await sb.from(TABLE).select("id,name,score,correct,total_ms").eq("room", ROOM.id).order("score",{ascending:false}).order("total_ms",{ascending:true}).limit(15);
   box.textContent = "";
   if (error){ msg("تعذّر تحميل لوحة الصدارة."); return; }
   if (!data.length){ msg("لا توجد نتائج بعد، كوني أول المتسابقات!"); return; }
   const h = document.createElement("h3"); h.textContent = "أفضل ١٥ متسابقة"; h.style.margin="8px 0 0"; box.appendChild(h);
-  const tb = document.createElement("table");
+  const tb = document.createElement("table"); tb.className = "board";
   tb.innerHTML = "<thead><tr><th>#</th><th>الاسم</th><th style='text-align:left'>النقاط</th><th style='text-align:left'>الصحيحة</th><th style='text-align:left'>الوقت</th></tr></thead><tbody></tbody>";
   const body = tb.querySelector("tbody");
   data.forEach((r,i) => {
     const tr = document.createElement("tr"); if (r.id === myId) tr.className = "me";
-    const cells = [ i<3 ? ["🥇","🥈","🥉"][i] : ar(i+1), r.name, ar(r.score), `${ar(r.correct)}/${ar(QCOUNT)}`, fmtTime(r.total_ms) ];
-    cells.forEach((c,j) => { const td=document.createElement("td"); td.textContent=c; if (j>=2) td.className="n"; tr.appendChild(td); });
+    [ i<3 ? ["🥇","🥈","🥉"][i] : ar(i+1), r.name, ar(r.score), `${ar(r.correct)}/${ar(QCOUNT)}`, fmtTime(r.total_ms) ]
+      .forEach((c,j) => { const td=document.createElement("td"); td.textContent=c; if (j>=2) td.className="n"; tr.appendChild(td); });
     body.appendChild(tr);
   });
   box.appendChild(tb);
 }
-
-$("again").onclick = () => { $("name").value = ""; show("sStart"); $("name").focus(); };
-$("showBoard").onclick = () => { show("sBoard"); renderBoard($("boardOnly"), null); };
-$("back").onclick = () => show("sStart");
+$("again").onclick = () => openRoom(ROOM);
+$("showBoard").onclick = () => { $("bTitle").textContent = "🏆 لوحة الصدارة — " + ROOM.name; show("sBoard"); renderBoard($("boardOnly"), null); };
+$("back").onclick = () => show("sName");
 }
 </script>
 </body>
