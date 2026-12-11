@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سباق أشكال الحركة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: مرح وتنافسي لطالبات الصف السادس
+   IDEA: حلبة سباق علمية، كل سؤال مشهد متحرك حي
+   PICTURE: المشهد المتحرك نفسه كبير في وسط الشاشة
+   COLOUR+TYPE: سماء زرقاء عميقة + أصفر للإبراز + أربعة ألوان ثابتة لأنواع الحركة؛ Baloo Bhaijaan 2
+   LAYOUT: عمود واحد، المشهد فوق، الأزرار ٢×٢ تحته */
+:root{--bg:#0f4c81;--bg2:#0b3a63;--card:#ffffff;--ink:#14213d;--muted:#5b6b82;--acc:#ffc83d;
+--tr:#2f80ed;--ci:#f2994a;--ro:#e84393;--vi:#14a99a;--ok:#1fa35b;--bad:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(circle at 80% -10%,#1d6fb5 0,var(--bg) 45%,var(--bg2) 100%) fixed;color:var(--ink);font:17px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif;min-height:100vh;overflow-x:clip}
+button,input{font:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;margin-bottom:14px}
+header h1{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.1}
+header h1 span{color:var(--acc)}
+.iconbtn{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:12px;min-width:44px;height:44px;cursor:pointer;font-size:15px;padding:0 12px}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,4vw,28px);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.hide{display:none!important}
+h2{margin:0 0 8px;font-size:clamp(22px,4.5vw,30px);line-height:1.15}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.big{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#14213d;font-weight:800;font-size:20px;cursor:pointer;box-shadow:0 5px 0 #d9a21c}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a21c}
+.ghost{background:#eef3fa;box-shadow:0 5px 0 #c9d5e6}
+input[type=text]{width:100%;min-height:54px;border:3px solid #d6e0ee;border-radius:16px;padding:8px 16px;font-size:20px;margin:6px 0 4px;outline:none}
+input[type=text]:focus{border-color:var(--tr)}
+.err{color:var(--bad);min-height:26px;font-size:15px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.types div{border-radius:14px;padding:10px 12px;color:#fff;font-size:15px;line-height:1.4}
+.types b{display:block;font-size:18px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.big,.ans{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>سباق <span>أشكال الحركة</span></h1>
+  <button class="iconbtn" id="mute" aria-label="الصوت">🔊 الصوت</button>
+</header>
+
+<!-- شاشة البداية -->
+<section class="card" id="sStart">
+  <h2>أهلاً بكِ في السباق!</h2>
+  <p class="muted">ستشاهدين ١٠ مشاهد متحركة. في كل مشهد اختاري نوع الحركة الصحيح خلال ٢٠ ثانية. كل إجابة صحيحة = ١٠ نقاط، وكلما أسرعتِ حصلتِ على نقاط إضافية حتى ٥.</p>
+  <div class="types">
+    <div style="background:var(--tr)"><b>انتقالية</b>ينتقل الجسم كله من مكان إلى آخر</div>
+    <div style="background:var(--ci)"><b>دائرية</b>يتحرك الجسم في مسار دائري حول مركز خارجه</div>
+    <div style="background:var(--ro)"><b>دورانية</b>يدور الجسم حول محور يمر فيه نفسه</div>
+    <div style="background:var(--vi)"><b>اهتزازية</b>يتحرك ذهاباً وإياباً حول موضع سكونه</div>
+  </div>
+  <label for="name"><b>اكتبي اسمك الثلاثي:</b></label>
+  <input type="text" id="name" maxlength="30" autocomplete="off" placeholder="مثال: سارة أحمد خالد">
+  <div class="err" id="nameErr"></div>
+  <button class="big" id="go">ابدئي السباق 🚀</button>
+  <button class="big ghost" id="showBoard" style="margin-top:14px">🏆 لوحة الصدارة</button>
+</section>
+
+<!-- شاشة الأسئلة -->
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}
+.pill{background:#eef3fa;border-radius:999px;padding:2px 14px;font-size:16px;white-space:nowrap}
+.pill.sc{background:var(--acc)}
+.timer{height:12px;background:#e6ecf5;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--bad),var(--acc) 35%,var(--ok));border-radius:99px;transform-origin:right}
+.stage{border-radius:18px;overflow:hidden;background:#dfeefe;aspect-ratio:16/10;border:4px solid #e6ecf5}
+.stage svg{display:block;width:100%;height:100%}
+.q{font-size:clamp(20px,4.4vw,26px);font-weight:800;line-height:1.3;margin:14px 0 12px;text-wrap:balance}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ans{min-height:64px;border:0;border-radius:16px;color:#fff;font-weight:800;font-size:clamp(19px,4.4vw,24px);cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.22);transition:transform .1s,opacity .2s}
+.ans:active{transform:translateY(3px)}
+.ans:disabled{cursor:default;opacity:.45}
+.ans.right{opacity:1;outline:5px solid var(--ok);outline-offset:2px}
+.ans.wrong{opacity:1;outline:5px solid var(--bad);outline-offset:2px}
+.fb{margin-top:14px;border-radius:16px;padding:12px 16px;font-size:17px}
+.fb.ok{background:#e3f7ea;color:#0f5c31}
+.fb.no{background:#fde8e8;color:#8a1c1f}
+.fb b{font-size:20px;display:block}
+#next{margin-top:12px}
+</style>
+<section class="card hide" id="sQuiz">
+  <div class="bar"><span class="pill" id="qNum">السؤال ١ من ١٠</span><span class="pill" id="tLeft">٢٠ ث</span><span class="pill sc" id="qScore">٠ نقطة</span></div>
+  <div class="timer"><i id="tBar"></i></div>
+  <div class="stage" id="stage"></div>
+  <div class="q" id="qText"></div>
+  <div class="answers" id="answers"></div>
+  <div class="fb hide" id="fb"></div>
+  <button class="big hide" id="next">التالي ←</button>
+</section>
+
+<!-- شاشة النتيجة ولوحة الصدارة -->
+<style>
+.res{text-align:center}
+.medal{font-size:64px;line-height:1}
+.score{font-size:clamp(44px,10vw,64px);font-weight:800;color:var(--tr);line-height:1.1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:#eef3fa;border-radius:14px;padding:8px 4px;font-size:14px}
+.stats b{display:block;font-size:22px}
+.rank{background:var(--acc);border-radius:16px;padding:10px;font-weight:800;font-size:22px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:8px 0 16px}
+th{color:var(--muted);font-weight:700;font-size:14px;text-align:right;padding:6px}
+td{padding:8px 6px;border-top:1px solid #e6ecf5}
+td.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.me td{background:#fff4cf;font-weight:800}
+.note{font-size:14px;color:var(--muted)}
+</style>
+<section class="card hide" id="sResult">
+  <div class="res">
+    <div class="medal" id="rMedal">🎉</div>
+    <h2 id="rName"></h2>
+    <div class="score" id="rScore">0</div>
+    <div class="muted">نقطة</div>
+    <div class="stats">
+      <div><b id="rCorrect">0</b>إجابات صحيحة</div>
+      <div><b id="rTime">0</b>الوقت الكلي</div>
+      <div><b id="rWrong">0</b>إجابات خاطئة</div>
+    </div>
+    <div class="rank" id="rRank">جارٍ حساب ترتيبك…</div>
+  </div>
+  <div id="boardBox"></div>
+  <button class="big" id="again">متسابقة جديدة</button>
+</section>
+
+<section class="card hide" id="sBoard">
+  <h2>🏆 لوحة الصدارة</h2>
+  <div id="boardOnly"></div>
+  <button class="big ghost" id="back">رجوع</button>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ===== ضعي هنا بيانات مشروع Supabase ===== */
+const SUPABASE_URL = "https://jhvuahbcbopjwrtjghqz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_gXmyl98P0AlqJ3trM0c-oA_qNR25QGP";
+const TABLE = "motion_scores";
+const ROOM = "motion";       // اسم الغرفة: كل غرفة لها ترتيب خاص
+/* ========================================= */
+
+const QCOUNT = 10, QTIME = 20000;
+const TYPES = {
+  tr:{n:"انتقالية", c:"var(--tr)", d:"ينتقل الجسم كله من مكان إلى مكان آخر."},
+  ci:{n:"دائرية",   c:"var(--ci)", d:"يتحرك الجسم في مسار دائري حول مركز يقع خارج الجسم."},
+  ro:{n:"دورانية",  c:"var(--ro)", d:"يدور الجسم حول محور يمر فيه نفسه، ويبقى في مكانه."},
+  vi:{n:"اهتزازية", c:"var(--vi)", d:"يتحرك الجسم ذهاباً وإياباً حول موضع سكونه."}
+};
+const ORDER = ["tr","ci","ro","vi"];
+
+/* أدوات رسم */
+const A = (type, vals, dur, extra="") => `<animateTransform attributeName="transform" type="${type}" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`;
+const SW = 'calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"';
+const svg = s => `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img">${s}</svg>`;
+const sky = (c="#cfeaff") => `<rect width="320" height="200" fill="${c}"/>`;
+const stars = () => [[30,30],[80,160],[280,40],[250,170],[50,100],[300,110],[120,20],[200,180]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity=".8"/>`).join("");
+const orbit = r => `<circle cx="160" cy="100" r="${r}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 6"/>`;
+const spin = (dur, dir=1, cx=160, cy=100) => A("rotate", `0 ${cx} ${cy};${360*dir} ${cx} ${cy}`, dur);
+const ring = (r, n, dur, col) => `<g>${spin(dur,-1)}${Array.from({length:n},(_, i)=>{const a=i*2*Math.PI/n;return `<circle cx="${(160+r*Math.cos(a)).toFixed(1)}" cy="${(100+r*Math.sin(a)).toFixed(1)}" r="5" fill="${col}" stroke="#9aa" stroke-width="1"/>`}).join("")}</g>`;
+const blobs = dx => `<g transform="translate(${dx} 0)"><path d="M100 60c15-10 35-5 38 10s-10 25-5 40-20 20-30 5-20-45-3-55z" fill="#3fae5a"/><path d="M170 50c20 0 30 15 22 30s5 30-10 40-25-10-20-30-12-40 8-40z" fill="#3fae5a"/><path d="M215 120c10-5 22 0 20 12s-15 12-20 4z" fill="#3fae5a"/></g>`;
+
+const SCENES = [
+/* ---------- انتقالية ---------- */
+{t:"tr", q:"ما نوع حركة السيارة على الطريق المستقيم؟", e:"السيارة كلها تنتقل من مكان إلى مكان آخر على الطريق.",
+ s:svg(`${sky()}<rect y="150" width="320" height="50" fill="#566"/><path d="M0 176H320" stroke="#fff" stroke-width="4" stroke-dasharray="20 16"/>
+ <g>${A("translate","330 0;-100 0",3.5)}<path d="M12 120l12-20h34l14 20z" fill="#ff6b4a"/><rect x="0" y="118" width="84" height="28" rx="9" fill="#ff6b4a"/><rect x="27" y="104" width="13" height="13" rx="2" fill="#cfeaff"/><rect x="44" y="104" width="13" height="13" rx="2" fill="#cfeaff"/><circle cx="18" cy="148" r="10" fill="#222"/><circle cx="66" cy="148" r="10" fill="#222"/></g>`)},
+{t:"tr", q:"ما نوع حركة المصعد وهو يصعد بين الطوابق؟", e:"المصعد ينتقل كله من طابق إلى طابق آخر.",
+ s:svg(`${sky("#e6eef8")}<rect x="100" y="8" width="120" height="192" fill="#9aa9bd"/><rect x="122" y="14" width="76" height="186" fill="#4c5a70"/>
+ ${[55,100,145].map(y=>`<path d="M100 ${y}h22M198 ${y}h22" stroke="#e6eef8" stroke-width="3"/>`).join("")}
+ <g>${A("translate","0 0;0 -135",3)}<rect x="128" y="145" width="64" height="50" rx="5" fill="#ffc83d"/><path d="M160 145v50" stroke="#d9a21c" stroke-width="2"/><circle cx="150" cy="162" r="6" fill="#14213d"/><rect x="144" y="169" width="12" height="20" rx="4" fill="#14213d"/></g>`)},
+{t:"tr", q:"ما نوع حركة القطار على السكة المستقيمة؟", e:"القطار ينتقل كله من محطة إلى أخرى على السكة.",
+ s:svg(`${sky()}<rect y="168" width="320" height="32" fill="#b98b5a"/><path d="M0 172H320M0 180H320" stroke="#555" stroke-width="3"/>
+ <g>${A("translate","340 0;-300 0",4.5)}${[0,72,144].map((x,i)=>`<rect x="${x}" y="122" width="66" height="44" rx="6" fill="${i?"#2f80ed":"#e5484d"}"/><rect x="${x+8}" y="130" width="20" height="14" rx="2" fill="#fff"/><rect x="${x+36}" y="130" width="20" height="14" rx="2" fill="#fff"/><circle cx="${x+14}" cy="168" r="6" fill="#222"/><circle cx="${x+52}" cy="168" r="6" fill="#222"/>`).join("")}</g>`)},
+{t:"tr", q:"ما نوع حركة السهم بعد انطلاقه نحو الهدف؟", e:"السهم ينتقل كله من القوس إلى الهدف.",
+ s:svg(`${sky("#e9f6e5")}<g transform="translate(40 100)">${[48,36,24,12].map((r,i)=>`<circle r="${r}" fill="${i%2?"#fff":"#e5484d"}"/>`).join("")}</g>
+ <g>${A("translate","0 0;-205 0",1.6)}<path d="M255 100H310" stroke="#6b4a2b" stroke-width="5"/><path d="M245 100l16-9v18z" fill="#555"/><path d="M302 100l12-10M302 100l12 10" stroke="#e5484d" stroke-width="4"/></g>`)},
+{t:"tr", q:"ما نوع حركة الصندوق وهو يُسحب على الأرض؟", e:"الصندوق كله ينتقل من مكانه إلى مكان آخر.",
+ s:svg(`${sky("#f3ece2")}<rect y="160" width="320" height="40" fill="#c9a77c"/>
+ <g>${A("translate","0 0;-160 0",3)}<rect x="210" y="104" width="64" height="56" rx="4" fill="#b36b2c"/><path d="M210 132h64M242 104v56" stroke="#8a4f1e" stroke-width="3"/><path d="M210 132H40" stroke="#444" stroke-width="3"/></g>`)},
+{t:"tr", q:"ما نوع حركة التفاحة وهي تسقط من الشجرة؟", e:"التفاحة تنتقل كلها من الغصن إلى الأرض.",
+ s:svg(`${sky()}<rect y="182" width="320" height="18" fill="#6fbf5a"/><rect x="92" y="80" width="22" height="104" fill="#8a5a2b"/><circle cx="103" cy="60" r="48" fill="#3fae5a"/><circle cx="145" cy="70" r="34" fill="#3fae5a"/>
+ <g>${A("translate","0 0;0 105",1.6,'calcMode="spline" keyTimes="0;1" keySplines=".5 0 1 1"')}<circle cx="160" cy="72" r="11" fill="#e5484d"/><path d="M160 62v-6" stroke="#5a3a1a" stroke-width="2"/></g>`)},
+/* ---------- دائرية ---------- */
+{t:"ci", q:"ما نوع حركة الأرض حول الشمس؟", e:"الأرض تتحرك في مسار دائري حول الشمس، والشمس مركز يقع خارج الأرض.",
+ s:svg(`${sky("#0b1d3a")}${stars()}${orbit(85)}<circle cx="160" cy="100" r="34" fill="#ffc83d" opacity=".25"/><circle cx="160" cy="100" r="24" fill="#ffc83d"/>
+ <g>${spin(7,-1)}<circle cx="245" cy="100" r="12" fill="#2f80ed"/><path d="M240 94c4 2 6 6 3 10" stroke="#3fae5a" stroke-width="4" fill="none"/></g>`)},
+{t:"ci", q:"ما نوع حركة القمر حول الأرض؟", e:"القمر يتحرك في مسار دائري حول الأرض، والأرض مركز يقع خارج القمر.",
+ s:svg(`${sky("#0b1d3a")}${stars()}${orbit(75)}<circle cx="160" cy="100" r="28" fill="#2f80ed"/><path d="M146 88c8 4 12 12 6 22M170 80c6 6 4 14 10 18" stroke="#3fae5a" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <g>${spin(4,-1)}<circle cx="235" cy="100" r="9" fill="#d8d8d8"/></g>`)},
+{t:"ci", q:"ما نوع حركة الحُجّاج وهم يطوفون حول الكعبة؟", e:"الحُجّاج يتحركون في مسار دائري حول الكعبة، والكعبة مركز يقع خارج أجسامهم.",
+ s:svg(`${sky("#efe9dc")}${[45,62,79,95].map(r=>`<circle cx="160" cy="100" r="${r}" fill="none" stroke="#d9cfba" stroke-width="1"/>`).join("")}
+ ${ring(52,8,12,"#fff")}${ring(70,11,15,"#fff")}${ring(88,14,18,"#fff")}
+ <rect x="138" y="78" width="44" height="44" fill="#151515"/><rect x="138" y="88" width="44" height="5" fill="#d4a93a"/>`)},
+{t:"ci", q:"ما نوع حركة الحجر المربوط بخيط وهو يُدار حول اليد؟", e:"الحجر يتحرك في مسار دائري حول اليد، واليد مركز يقع خارج الحجر.",
+ s:svg(`${sky("#e9f3ff")}<circle cx="160" cy="100" r="80" fill="none" stroke="#9ab" stroke-dasharray="4 6"/>
+ <g>${spin(1.4)}<path d="M160 100H240" stroke="#666" stroke-width="2"/><circle cx="240" cy="100" r="12" fill="#7a7f87"/></g><circle cx="160" cy="100" r="14" fill="#f1c27d" stroke="#c99a5a" stroke-width="2"/>`)},
+{t:"ci", q:"ما نوع حركة القمر الصناعي حول الأرض؟", e:"القمر الصناعي يتحرك في مسار دائري حول الأرض، والأرض مركز يقع خارجه.",
+ s:svg(`${sky("#0b1d3a")}${stars()}${orbit(82)}<circle cx="160" cy="100" r="34" fill="#2f80ed"/><path d="M140 84c10 6 14 16 6 28M176 78c8 8 4 18 12 22" stroke="#3fae5a" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <g>${spin(5)}<rect x="236" y="94" width="12" height="12" fill="#ccc"/><rect x="220" y="96" width="14" height="8" fill="#2f80ed"/><rect x="250" y="96" width="14" height="8" fill="#2f80ed"/></g>`)},
+{t:"ci", q:"ما نوع حركة السيارة الصغيرة على المضمار الدائري؟", e:"السيارة تتحرك في مسار دائري حول مركز المضمار، وهو يقع خارجها.",
+ s:svg(`${sky("#6fbf5a")}<circle cx="160" cy="100" r="72" fill="none" stroke="#555" stroke-width="30"/><circle cx="160" cy="100" r="72" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 10"/>
+ <g>${spin(4)}<rect x="146" y="20" width="28" height="16" rx="5" fill="#e5484d"/><rect x="152" y="23" width="8" height="10" fill="#cfeaff"/></g>`)},
+/* ---------- دورانية ---------- */
+{t:"ro", q:"ما نوع حركة شفرات مروحة السقف؟", e:"الشفرات تدور حول محور يمر في مركز المروحة نفسها، وتبقى في مكانها.",
+ s:svg(`${sky("#f4f6fb")}<g>${spin(.9)}${[0,120,240].map(a=>`<ellipse cx="160" cy="48" rx="16" ry="50" fill="#8a5a2b" transform="rotate(${a} 160 100)"/>`).join("")}</g><circle cx="160" cy="100" r="18" fill="#555"/><circle cx="160" cy="100" r="6" fill="#ccc"/>`)},
+{t:"ro", q:"ما نوع حركة عقرب الدقائق في الساعة؟", e:"العقرب يدور حول محور ثابت يمر فيه عند مركز الساعة.",
+ s:svg(`${sky("#e9f3ff")}<circle cx="160" cy="100" r="84" fill="#fff" stroke="#14213d" stroke-width="6"/>
+ ${Array.from({length:12},(_,i)=>`<path d="M160 24v12" stroke="#14213d" stroke-width="4" transform="rotate(${i*30} 160 100)"/>`).join("")}
+ <path d="M160 100l30 22" stroke="#14213d" stroke-width="7" stroke-linecap="round"/>
+ <g>${spin(5)}<path d="M160 104V36" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/></g><circle cx="160" cy="100" r="7" fill="#14213d"/>`)},
+{t:"ro", q:"ما نوع حركة الأرض حول نفسها (التي تسبب الليل والنهار)؟", e:"الأرض تدور حول محورها الذي يمر فيها نفسها من القطب إلى القطب.",
+ s:svg(`${sky("#0b1d3a")}${stars()}<defs><clipPath id="gl"><circle cx="160" cy="100" r="70"/></clipPath></defs>
+ <g transform="rotate(-23 160 100)"><path d="M160 14V186" stroke="#ffc83d" stroke-width="3" stroke-dasharray="6 5"/></g>
+ <circle cx="160" cy="100" r="70" fill="#2f80ed"/><g clip-path="url(#gl)"><g>${A("translate","0 0;-140 0",4)}${blobs(0)}${blobs(140)}${blobs(280)}</g></g>
+ <circle cx="160" cy="100" r="70" fill="none" stroke="#9cc8ff" stroke-width="2"/>`)},
+{t:"ro", q:"ما نوع حركة البلبل (النحلة) وهو يدور في مكانه؟", e:"البلبل يدور حول محور يمر في منتصفه، ويبقى في نفس المكان.",
+ s:svg(`${sky("#fff2d6")}<rect y="178" width="320" height="22" fill="#c9a77c"/><defs><clipPath id="tp"><path d="M112 70H208L160 176Z"/></clipPath></defs>
+ <rect x="155" y="44" width="10" height="28" rx="4" fill="#8a5a2b"/>
+ <g clip-path="url(#tp)"><rect x="100" y="60" width="130" height="120" fill="#ffc83d"/><g>${A("translate","0 0;-40 0",.5)}${Array.from({length:8},(_,i)=>`<rect x="${100+i*40}" y="60" width="20" height="120" fill="#e84393"/>`).join("")}</g></g>
+ <ellipse cx="160" cy="180" rx="26" ry="4" fill="#000" opacity=".2"/>`)},
+{t:"ro", q:"ما نوع حركة أذرع طاحونة الهواء؟", e:"الأذرع تدور حول محور يمر في مركزها، والطاحونة تبقى في مكانها.",
+ s:svg(`${sky()}<rect y="180" width="320" height="20" fill="#6fbf5a"/><path d="M140 180L150 72H170L180 180Z" fill="#e8d8b5"/><rect x="152" y="140" width="16" height="40" fill="#8a5a2b"/>
+ <g>${spin(3.5,1,160,70)}${[0,90,180,270].map(a=>`<rect x="155" y="6" width="10" height="64" fill="#fff" stroke="#b9a" transform="rotate(${a} 160 70)"/>`).join("")}</g><circle cx="160" cy="70" r="8" fill="#555"/>`)},
+{t:"ro", q:"ما نوع حركة عجلة الدراجة وهي مرفوعة عن الأرض وتدور؟", e:"العجلة تدور حول محور يمر في مركزها، ولا تنتقل من مكانها.",
+ s:svg(`${sky("#eef3fa")}<path d="M110 190L160 100L210 190" stroke="#555" stroke-width="8" fill="none"/>
+ <g>${spin(1.6)}<circle cx="160" cy="100" r="62" fill="none" stroke="#222" stroke-width="9"/>${Array.from({length:8},(_,i)=>`<path d="M160 100V40" stroke="#999" stroke-width="2" transform="rotate(${i*45} 160 100)"/>`).join("")}<circle cx="160" cy="40" r="5" fill="#e5484d"/></g><circle cx="160" cy="100" r="8" fill="#555"/>`)},
+/* ---------- اهتزازية ---------- */
+{t:"vi", q:"ما نوع حركة البندول؟", e:"البندول يتحرك ذهاباً وإياباً حول موضع سكونه في المنتصف.",
+ s:svg(`${sky("#f4f6fb")}<rect x="90" y="12" width="140" height="10" rx="4" fill="#8a5a2b"/><path d="M160 22V160" stroke="#ccd" stroke-dasharray="4 5"/>
+ <g>${A("rotate","-32 160 20;32 160 20;-32 160 20",2,SW)}<path d="M160 20V150" stroke="#555" stroke-width="3"/><circle cx="160" cy="155" r="17" fill="#ffc83d" stroke="#d9a21c" stroke-width="3"/></g><circle cx="160" cy="20" r="5" fill="#333"/>`)},
+{t:"vi", q:"ما نوع حركة الأرجوحة؟", e:"الأرجوحة تتحرك ذهاباً وإياباً حول موضع سكونها.",
+ s:svg(`${sky()}<rect y="184" width="320" height="16" fill="#6fbf5a"/><path d="M70 186L100 22M250 186L220 22M96 24H224" stroke="#e5484d" stroke-width="8" stroke-linecap="round" fill="none"/>
+ <g>${A("rotate","-28 160 26;28 160 26;-28 160 26",2.4,SW)}<path d="M140 26V150M180 26V150" stroke="#555" stroke-width="3"/><rect x="132" y="148" width="56" height="9" rx="3" fill="#8a5a2b"/><circle cx="160" cy="112" r="11" fill="#f1c27d"/><path d="M160 123v25" stroke="#2f80ed" stroke-width="12" stroke-linecap="round"/></g>`)},
+{t:"vi", q:"ما نوع حركة وتر الجيتار عند العزف عليه؟", e:"الوتر يهتز ذهاباً وإياباً بسرعة حول موضع سكونه.",
+ s:svg(`${sky("#2b1d14")}<ellipse cx="95" cy="100" rx="80" ry="70" fill="#c27a3a"/><circle cx="110" cy="100" r="24" fill="#2b1d14"/><rect x="150" y="80" width="170" height="40" fill="#6b4a2b"/>
+ ${[88,100,112].map((y,i)=>`<path d="M40 ${y} Q180 ${y} 316 ${y}" stroke="${i==1?"#ffc83d":"#ddd"}" stroke-width="${i==1?3:1.5}" fill="none">${i==1?`<animate attributeName="d" values="M40 100 Q180 82 316 100;M40 100 Q180 118 316 100;M40 100 Q180 82 316 100" dur=".18s" repeatCount="indefinite"/>`:""}</path>`).join("")}`)},
+{t:"vi", q:"ما نوع حركة الثقل المعلّق في النابض (الزنبرك)؟", e:"الثقل يتحرك للأعلى وللأسفل ذهاباً وإياباً حول موضع سكونه.",
+ s:svg(`${sky("#f4f6fb")}<rect x="100" y="6" width="120" height="10" fill="#8a5a2b"/>
+ <g transform="translate(160 16)"><g>${A("scale","1 .72;1 1.18;1 .72",1.6,SW)}<polyline points="0,0 0,10 -16,17 16,27 -16,37 16,47 -16,57 16,67 -16,77 16,87 0,92 0,100" fill="none" stroke="#555" stroke-width="3"/></g></g>
+ <g>${A("translate","0 -28;0 18;0 -28",1.6,SW)}<rect x="134" y="116" width="52" height="38" rx="5" fill="#2f80ed"/><text x="160" y="141" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">ثقل</text></g>`)},
+{t:"vi", q:"ما نوع حركة طرف المسطرة المثبتة على حافة الطاولة بعد ضربه؟", e:"طرف المسطرة يهتز للأعلى وللأسفل حول موضع سكونه.",
+ s:svg(`${sky("#eef3fa")}<rect x="0" y="112" width="170" height="88" fill="#b9874f"/><rect x="0" y="104" width="170" height="8" fill="#ffc83d"/>
+ <ellipse cx="120" cy="96" rx="22" ry="12" fill="#f1c27d"/>
+ <g>${A("rotate","-9 170 108;9 170 108;-9 170 108",.3)}<rect x="168" y="104" width="130" height="8" fill="#ffc83d"/>${[190,210,230,250,270,290].map(x=>`<path d="M${x} 104v4" stroke="#8a6a12"/>`).join("")}</g>`)},
+{t:"vi", q:"ما نوع حركة جناحي الطائر وهو يرفرف في مكانه؟", e:"الجناحان يتحركان للأعلى وللأسفل ذهاباً وإياباً بشكل متكرر.",
+ s:svg(`${sky()}<g>${A("rotate","-35 150 100;25 150 100;-35 150 100",.4)}<path d="M150 100C120 70 80 70 60 80C90 92 120 100 150 104Z" fill="#14a99a"/></g>
+ <g>${A("rotate","35 170 100;-25 170 100;35 170 100",.4)}<path d="M170 100C200 70 240 70 260 80C230 92 200 100 170 104Z" fill="#14a99a"/></g>
+ <ellipse cx="160" cy="106" rx="26" ry="16" fill="#0f7f73"/><circle cx="184" cy="96" r="11" fill="#0f7f73"/><circle cx="187" cy="93" r="2.5" fill="#fff"/><path d="M194 96l10 3-10 3z" fill="#ffc83d"/>`)}
+];
+
+/* ===== أدوات ===== */
+const $ = id => document.getElementById(id);
+const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const fmtTime = ms => { const s = Math.round(ms/1000); return s >= 60 ? `${ar(Math.floor(s/60))}:${ar(String(s%60).padStart(2,"0"))} د` : `${ar(s)} ث`; };
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const show = id => { for (const s of ["sStart","sQuiz","sResult","sBoard"]) $(s).classList.toggle("hide", s!==id); window.scrollTo(0,0); };
+
+let muted = false;
+try { muted = localStorage.getItem("mg_mute")==="1"; } catch(e){}
+const setMuteBtn = () => $("mute").textContent = muted ? "🔇 الصوت" : "🔊 الصوت";
+setMuteBtn();
+$("mute").onclick = () => { muted = !muted; setMuteBtn(); try{localStorage.setItem("mg_mute", muted?"1":"0");}catch(e){} };
+let actx = null;
+function beep(ok){
+  if (muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = ok ? [523,659,784] : [300,220];
+    notes.forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type = ok?"triangle":"sawtooth"; o.frequency.value=f;
+      const t=actx.currentTime+i*0.11; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.22); });
+  }catch(e){}
+}
+
+const sb = (SUPABASE_URL && SUPABASE_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+/* ===== اللعبة ===== */
+let G = null, tick = null;
+
+function pickQuestions(){
+  const byType = t => shuffle(SCENES.filter(s=>s.t===t));
+  let chosen = [];
+  ORDER.forEach(t => chosen.push(...byType(t).slice(0,2)));          // سؤالان على الأقل من كل نوع
+  const rest = shuffle(SCENES.filter(s=>!chosen.includes(s)));
+  chosen.push(...rest.slice(0, QCOUNT - chosen.length));
+  return shuffle(chosen);
+}
+
+$("go").onclick = () => {
+  const name = $("name").value.trim().replace(/\s+/g," ");
+  if (name.length < 2) { $("nameErr").textContent = "اكتبي اسمك أولاً (حرفان على الأقل)."; $("name").focus(); return; }
+  $("nameErr").textContent = "";
+  G = { name, qs: pickQuestions(), i: 0, score: 0, correct: 0, ms: 0 };
+  show("sQuiz"); showQ();
+};
+$("name").addEventListener("keydown", e => { if (e.key==="Enter") $("go").click(); });
+
+function showQ(){
+  const q = G.qs[G.i];
+  $("qNum").textContent = `السؤال ${ar(G.i+1)} من ${ar(QCOUNT)}`;
+  $("qScore").textContent = `${ar(G.score)} نقطة`;
+  $("stage").innerHTML = q.s;
+  $("qText").textContent = q.q;
+  $("fb").classList.add("hide"); $("next").classList.add("hide");
+  $("answers").innerHTML = shuffle(ORDER).map(k=>`<button class="ans" data-k="${k}" style="background:${TYPES[k].c}">${TYPES[k].n}</button>`).join("");
+  $("answers").querySelectorAll(".ans").forEach(b => b.onclick = () => answer(b.dataset.k));
+  G.t0 = performance.now();
+  clearInterval(tick);
+  tick = setInterval(() => {
+    const el = performance.now() - G.t0, left = Math.max(0, QTIME - el);
+    $("tBar").style.transform = `scaleX(${left/QTIME})`;
+    $("tLeft").textContent = `${ar(Math.ceil(left/1000))} ث`;
+    if (left <= 0) answer(null);
+  }, 100);
+}
+
+function answer(k){
+  clearInterval(tick);
+  const q = G.qs[G.i], el = Math.min(QTIME, performance.now() - G.t0);
+  G.ms += el;
+  const ok = k === q.t;
+  let gained = 0;
+  if (ok){ gained = 10 + Math.round(5 * (QTIME - el) / QTIME); G.score += gained; G.correct++; }
+  $("answers").querySelectorAll(".ans").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.k === q.t) b.classList.add("right");
+    else if (b.dataset.k === k) b.classList.add("wrong");
+  });
+  const fb = $("fb");
+  fb.className = "fb " + (ok ? "ok" : "no");
+  const head = ok ? `أحسنتِ! +${ar(gained)} نقطة` : (k===null ? `انتهى الوقت! الإجابة: ${TYPES[q.t].n}` : `الإجابة الصحيحة: ${TYPES[q.t].n}`);
+  fb.innerHTML = `<b></b><span></span>`;
+  fb.querySelector("b").textContent = head;
+  fb.querySelector("span").textContent = q.e + " الحركة " + TYPES[q.t].n + ": " + TYPES[q.t].d;
+  $("qScore").textContent = `${ar(G.score)} نقطة`;
+  beep(ok);
+  const last = G.i === QCOUNT-1;
+  $("next").textContent = last ? "شوفي نتيجتك 🏁" : "التالي ←";
+  $("next").classList.remove("hide");
+  $("next").focus({preventScroll:true});
+}
+
+$("next").onclick = () => { G.i++; if (G.i < QCOUNT) showQ(); else finish(); };
+
+async function finish(){
+  show("sResult");
+  $("rName").textContent = G.name;
+  $("rScore").textContent = ar(G.score);
+  $("rCorrect").textContent = ar(G.correct);
+  $("rWrong").textContent = ar(QCOUNT - G.correct);
+  $("rTime").textContent = fmtTime(G.ms);
+  $("rMedal").textContent = G.correct >= 9 ? "🌟" : G.correct >= 6 ? "🎉" : "💪";
+  $("boardBox").innerHTML = "";
+  if (!sb){ $("rRank").textContent = "لم يتم ربط لوحة الصدارة بعد."; return; }
+  $("rRank").textContent = "جارٍ حفظ نتيجتك وحساب ترتيبك…";
+  try{
+    const ms = Math.round(G.ms);
+    const ins = await sb.from(TABLE).insert({ room: ROOM, name: G.name, score: G.score, correct: G.correct, total_ms: ms }).select("id").single();
+    if (ins.error) throw ins.error;
+    const better = await sb.from(TABLE).select("id", {count:"exact", head:true}).eq("room", ROOM).or(`score.gt.${G.score},and(score.eq.${G.score},total_ms.lt.${ms})`);
+    const all = await sb.from(TABLE).select("id", {count:"exact", head:true}).eq("room", ROOM);
+    if (better.error || all.error) throw (better.error || all.error);
+    const rank = better.count + 1;
+    $("rRank").textContent = `ترتيبك: ${ar(rank)} من ${ar(all.count)} مشاركة`;
+    if (rank===1) $("rMedal").textContent = "🥇"; else if (rank===2) $("rMedal").textContent = "🥈"; else if (rank===3) $("rMedal").textContent = "🥉";
+    await renderBoard($("boardBox"), ins.data.id);
+  }catch(e){
+    console.error(e);
+    $("rRank").textContent = "تعذّر حفظ النتيجة، تأكدي من الإنترنت ثم صوّري هذه الشاشة.";
+  }
+}
+
+async function renderBoard(box, myId){
+  box.textContent = "";
+  const msg = t => { const p=document.createElement("p"); p.className="note"; p.textContent=t; box.appendChild(p); };
+  if (!sb){ msg("لم يتم ربط لوحة الصدارة بعد."); return; }
+  msg("جارٍ التحميل…");
+  const { data, error } = await sb.from(TABLE).select("id,name,score,correct,total_ms").eq("room", ROOM).order("score",{ascending:false}).order("total_ms",{ascending:true}).limit(15);
+  box.textContent = "";
+  if (error){ msg("تعذّر تحميل لوحة الصدارة."); return; }
+  if (!data.length){ msg("لا توجد نتائج بعد، كوني أول المتسابقات!"); return; }
+  const h = document.createElement("h3"); h.textContent = "أفضل ١٥ متسابقة"; h.style.margin="8px 0 0"; box.appendChild(h);
+  const tb = document.createElement("table");
+  tb.innerHTML = "<thead><tr><th>#</th><th>الاسم</th><th style='text-align:left'>النقاط</th><th style='text-align:left'>الصحيحة</th><th style='text-align:left'>الوقت</th></tr></thead><tbody></tbody>";
+  const body = tb.querySelector("tbody");
+  data.forEach((r,i) => {
+    const tr = document.createElement("tr"); if (r.id === myId) tr.className = "me";
+    const cells = [ i<3 ? ["🥇","🥈","🥉"][i] : ar(i+1), r.name, ar(r.score), `${ar(r.correct)}/${ar(QCOUNT)}`, fmtTime(r.total_ms) ];
+    cells.forEach((c,j) => { const td=document.createElement("td"); td.textContent=c; if (j>=2) td.className="n"; tr.appendChild(td); });
+    body.appendChild(tr);
+  });
+  box.appendChild(tb);
+}
+
+$("again").onclick = () => { $("name").value = ""; show("sStart"); $("name").focus(); };
+$("showBoard").onclick = () => { show("sBoard"); renderBoard($("boardOnly"), null); };
+$("back").onclick = () => show("sStart");
+}
+</script>
+</body>
+</html>
