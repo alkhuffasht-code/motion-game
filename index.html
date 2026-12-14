@@ -484,6 +484,57 @@ function lawQuestions(){
   return out;
 }
 
+
+/* =====================================================
+   الغرفة ٤: التحويلات (كم / م / ساعة / دقيقة / ثانية)
+   ===================================================== */
+const U = { km:{s:"كم",n:"الكيلومتر",big:1}, m:{s:"م",n:"المتر"}, h:{s:"ساعة",n:"الساعة"}, mi:{s:"دقيقة",n:"الدقيقة"}, se:{s:"ثانية",n:"الثانية"} };
+const CONV = [
+  // [من, إلى, المعامل, ضرب؟, قيم, أخطاء شائعة]
+  ["km","m",1000,true,  [1,2,3,4,5,6,7,8,9,10,12,15,0.5,1.5,2.5], v=>[v*100, v*10, v*60]],
+  ["km","m",1000,true,  [1,2,3,4,5,6,7,8,9,10,12,15,0.5,1.5,2.5], v=>[v*100, v*10, v*60]],
+  ["m","km",1000,false, [1000,2000,3000,4000,5000,6000,8000,10000,500,1500,2500], v=>[v*1000, v/100, v/10]],
+  ["m","km",1000,false, [1000,2000,3000,4000,5000,6000,8000,10000,500,1500,2500], v=>[v*1000, v/100, v/10]],
+  ["h","mi",60,true,    [1,2,3,4,5,0.5,1.5,2.5], v=>[v*100, v*3600, v*10]],
+  ["mi","h",60,false,   [60,120,180,240,300,30,90,150], v=>[v*60, v/100, v/10]],
+  ["mi","se",60,true,   [1,2,3,4,5,6,8,10,0.5], v=>[v*100, v*3600, v*10]],
+  ["se","mi",60,false,  [60,120,180,240,300,600,30,90], v=>[v*60, v/100, v/10]],
+  ["h","se",3600,true,  [1,2,3,0.5], v=>[v*60, v*360, v*1000]],
+  ["se","h",3600,false, [3600,7200,10800,1800], v=>[v/60, v/100, v*60]]
+];
+const clean = x => Number((+x).toFixed(3));
+function convQuestions(){
+  return shuffle(CONV).map(([f,t,k,mul,vals,wr]) => {
+    const v = rnd(vals), ans = clean(mul ? v*k : v/k);
+    const set = [ans];
+    wr(v).map(clean).forEach(x => { if (x>0 && !set.includes(x)) set.push(x); });
+    let add = 1; while (set.length < 4){ const x = clean(ans*(add+1)); if (!set.includes(x)) set.push(x); add++; }
+    const isLen = f==="km"||f==="m";
+    return { q:`حوّلي: ${ar(v)} ${U[f].s} = ؟ ${U[t].s}`, ans:String(ans),
+      opts: shuffle(set.slice(0,4)).map(x => ({k:String(x), l:`${ar(x)} ${U[t].s}`})),
+      e:`من ${U[f].n} إلى ${U[t].n} ${mul?"نضرب":"نقسم"} على ${ar(k)}`.replace("نضرب على","نضرب في") + `: ${ar(v)} ${mul?"×":"÷"} ${ar(k)} = ${ar(ans)} ${U[t].s}. ` + (mul ? "(من الوحدة الكبيرة إلى الصغيرة نضرب)" : "(من الوحدة الصغيرة إلى الكبيرة نقسم)"),
+      s: svg(`${sky(isLen?"#e9f6e5":"#fff4d6")}
+        <text x="160" y="46" text-anchor="middle" font-size="34">${isLen?"📏":"⏰"}</text>
+        <rect x="178" y="70" width="124" height="76" rx="16" fill="${isLen?"#2f80ed":"#e84393"}"/>
+        <text x="240" y="106" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" direction="rtl">${ar(v)}</text>
+        <text x="240" y="134" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" direction="rtl">${U[f].s}</text>
+        <path d="M172 108H150" stroke="#14213d" stroke-width="4"/><path d="M146 108l12-8v16z" fill="#14213d"/>
+        <rect x="18" y="70" width="124" height="76" rx="16" fill="#fff" stroke="#14213d" stroke-width="3" stroke-dasharray="7 5"/>
+        <text x="80" y="110" text-anchor="middle" font-size="34" font-weight="800" fill="#14213d">؟</text>
+        <text x="80" y="136" text-anchor="middle" font-size="18" font-weight="700" fill="#14213d" direction="rtl">${U[t].s}</text>
+        <text x="160" y="182" text-anchor="middle" font-size="15" font-weight="700" fill="#5b6b82" direction="rtl">نضرب أم نقسم؟ 🤔</text>`)};
+  });
+}
+const LADDER = `<style>.lad{display:grid;gap:10px;margin:10px 0 14px}.lad .row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;background:var(--soft);border-radius:16px;padding:10px}
+.lad .u{border-radius:12px;color:#fff;font-weight:800;padding:6px 12px;font-size:18px;white-space:nowrap}.lad .ar{display:grid;text-align:center;font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap}
+.lad .ar .m{color:var(--ok)}.lad .ar .d{color:var(--bad)}.rule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:15px;font-weight:700}.rule div{border-radius:12px;padding:8px 10px}</style>
+<p style="margin:4px 0 0"><b>تذكّري سُلّم التحويل 🪜</b></p>
+<div class="lad">
+ <div class="row"><span class="u" style="background:#2f80ed">كم</span><span class="ar"><span class="m">×١٠٠٠ ←</span><span class="d">→ ÷١٠٠٠</span></span><span class="u" style="background:#14a99a">م</span></div>
+ <div class="row"><span class="u" style="background:#e84393">ساعة</span><span class="ar"><span class="m">×٦٠ ←</span><span class="d">→ ÷٦٠</span></span><span class="u" style="background:#f2994a">دقيقة</span><span class="ar"><span class="m">×٦٠ ←</span><span class="d">→ ÷٦٠</span></span><span class="u" style="background:#8e5bd6">ثانية</span></div>
+ <div class="row" style="font-size:15px;font-weight:700;gap:6px 16px">${["١ كم = ١٠٠٠ م","١ ساعة = ٦٠ دقيقة","١ دقيقة = ٦٠ ثانية","١ ساعة = ٣٦٠٠ ثانية"].map(x=>`<span style="white-space:nowrap">${x}</span>`).join("")}</div>
+ <div class="rule"><div style="background:#e3f7ea;color:#0f5c31">من الكبيرة ← للصغيرة<br>نضرب ✖️</div><div style="background:#fde8e8;color:#8a1c1f">من الصغيرة ← للكبيرة<br>نقسم ➗</div></div>
+</div>`;
 /* =====================================================
    الغرف — لفتح غرفة مقفلة غيّري locked: true إلى locked: false
    ===================================================== */
@@ -509,7 +560,10 @@ const ROOMS = [
 <text data-t="t" x="102" y="170" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">الزمن</text>
 <text x="150" y="172" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">×</text>
 </svg></div>
-<div class="law" id="lawTxt">👆 اضغطي على جزء من المثلث</div>`, onOpen: initTriangle, make: lawQuestions}
+<div class="law" id="lawTxt">👆 اضغطي على جزء من المثلث</div>`, onOpen: initTriangle, make: lawQuestions},
+  {id:"conv", icon:"📏", name:"التحويلات", col:"#f2994a", locked:true, time:30000,
+   desc:"حوّلي بين الكيلومتر والمتر، والساعة والدقيقة والثانية. ١٠ أسئلة، ٣٠ ثانية لكل سؤال. جهّزي ورقة وقلماً ✏️",
+   extra: LADDER, make: convQuestions}
 ];
 
 function pick(pool, per){
