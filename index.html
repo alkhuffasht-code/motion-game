@@ -448,6 +448,18 @@ function speedQuestions(){ return pick(SPEED_POOL(), 2); }
 /* =====================================================
    الغرفة ٣: قانون السرعة (مقفلة حالياً)
    ===================================================== */
+function initTriangle(){
+  const LAWS = {d:"المسافة = متوسط السرعة × الزمن", v:"متوسط السرعة = المسافة ÷ الزمن", t:"الزمن = المسافة ÷ متوسط السرعة"};
+  const NAMES = {d:"المسافة", v:"متوسط السرعة", t:"الزمن"};
+  const box = $("nExtra");
+  box.querySelectorAll(".tri polygon").forEach(pg => pg.onclick = () => {
+    const k = pg.dataset.k;
+    box.querySelectorAll(".tri polygon").forEach(x => x.style.opacity = x === pg ? ".35" : "1");
+    box.querySelectorAll(".tri text[data-t]").forEach(x => { const on = x.dataset.t === k;
+      x.textContent = on ? "؟" : NAMES[x.dataset.t]; x.setAttribute("fill", on ? "#14213d" : "#fff"); x.setAttribute("font-size", on ? "36" : (x.dataset.t==="v" ? "16" : "18")); });
+    $("lawTxt").textContent = LAWS[k];
+  });
+}
 function lawQuestions(){
   const out = [], kinds = shuffle(["v","v","v","v","d","d","d","t","t","t"]);
   const who = [["🚗","سيارة"],["🚲","دراجة"],["🏃","عدّاءة"],["🚌","حافلة"],["🐎","حصان"]];
@@ -455,12 +467,12 @@ function lawQuestions(){
     const v = rnd([2,3,4,5,6,8,10,12,15,20]), t = rnd([2,4,5,10]), d = v*t;
     const [e,n] = rnd(who);
     let q, ans, unit, wrong;
-    if (k==="v"){ q=`قطعت ${n} مسافة ${ar(d)} م في ${ar(t)} ث. كم سرعتها؟`; ans=v; unit="م/ث"; wrong=[d*t, d+t, d-t]; }
-    if (k==="d"){ q=`تتحرك ${n} بسرعة ${ar(v)} م/ث لمدة ${ar(t)} ث. كم المسافة التي تقطعها؟`; ans=d; unit="م"; wrong=[v+t, d+v, Math.round(v/t)||1]; }
-    if (k==="t"){ q=`تتحرك ${n} بسرعة ${ar(v)} م/ث. كم ثانية تحتاج لتقطع ${ar(d)} م؟`; ans=t; unit="ث"; wrong=[d*v, d+v, d-v]; }
+    if (k==="v"){ q=`قطعت ${n} مسافة ${ar(d)} م في ${ar(t)} ث. كم متوسط سرعتها؟`; ans=v; unit="م/ث"; wrong=[d*t, d+t, d-t]; }
+    if (k==="d"){ q=`تتحرك ${n} بمتوسط سرعة ${ar(v)} م/ث لمدة ${ar(t)} ث. كم المسافة التي تقطعها؟`; ans=d; unit="م"; wrong=[v+t, d+v, Math.round(v/t)||1]; }
+    if (k==="t"){ q=`تتحرك ${n} بمتوسط سرعة ${ar(v)} م/ث. كم ثانية تحتاج لتقطع ${ar(d)} م؟`; ans=t; unit="ث"; wrong=[d*v, d+v, d-v]; }
     const set = [...new Set([ans, ...wrong.filter(x=>x>0&&x!==ans)])];
     let add = 1; while (set.length < 4){ if (!set.includes(ans+add)) set.push(ans+add); add++; }
-    const law = k==="v" ? "السرعة = المسافة ÷ الزمن" : k==="d" ? "المسافة = السرعة × الزمن" : "الزمن = المسافة ÷ السرعة";
+    const law = k==="v" ? "متوسط السرعة = المسافة ÷ الزمن" : k==="d" ? "المسافة = متوسط السرعة × الزمن" : "الزمن = المسافة ÷ متوسط السرعة";
     out.push({ q, ans:String(ans), opts: shuffle(set.slice(0,4)).map(x=>({k:String(x), l:`${ar(x)} ${unit}`})),
       e:`${law}، والإجابة ${ar(ans)} ${unit}.`,
       s: svg(`${sky("#e9f3ff")}<rect y="120" width="320" height="50" fill="#8b98ab"/><path d="M0 145H320" stroke="#fff" stroke-dasharray="12 10"/>
@@ -483,9 +495,21 @@ const ROOMS = [
   {id:"speed", icon:"🚗", name:"السرعة والزمن والمسافة", col:"#e84393", locked:false, lab:true,
    desc:"أولاً جرّبي بنفسك في المختبر، ثم ادخلي السباق: ١٠ أسئلة، ٢٠ ثانية لكل سؤال. بعد كل إجابة شاهدي السباق لتتأكدي!",
    extra:"", make: speedQuestions},
-  {id:"law", icon:"🧮", name:"قانون السرعة", col:"#14a99a", locked:true,
-   desc:"مسائل على قانون السرعة: السرعة = المسافة ÷ الزمن. ١٠ أسئلة، ٢٠ ثانية لكل سؤال.",
-   extra:"", make: lawQuestions}
+  {id:"law", icon:"🧮", name:"قانون السرعة", col:"#14a99a", locked:false, time:40000,
+   desc:"مسائل على قانون السرعة. ١٠ أسئلة، ٤٠ ثانية لكل سؤال. جهّزي ورقة وقلماً ✏️",
+   extra:`<style>.tri{max-width:340px;margin:6px auto 0}.tri svg{width:100%;height:auto;display:block}.tri polygon{cursor:pointer;stroke:#fff;stroke-width:4}.tri text{pointer-events:none}
+.law{text-align:center;font-weight:800;font-size:20px;background:var(--soft);border-radius:14px;padding:10px;margin:8px 0 14px;min-height:52px}</style>
+<p style="margin:4px 0 0"><b>تذكّري القانون بالمثلث 🔺</b><br><span class="muted">اضغطي على الشيء الذي تريدين حسابه، وغطّيه بإصبعك!</span></p>
+<div class="tri"><svg viewBox="0 0 300 220" direction="rtl" role="img" aria-label="مثلث المسافة ومتوسط السرعة والزمن">
+<polygon data-k="d" points="150,8 80,110 220,110" fill="#f2a516"/>
+<polygon data-k="v" points="150,110 220,110 292,212 150,212" fill="#2f80ed"/>
+<polygon data-k="t" points="80,110 150,110 150,212 8,212" fill="#e84393"/>
+<text data-t="d" x="150" y="80" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">المسافة</text>
+<text data-t="v" x="198" y="170" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">متوسط السرعة</text>
+<text data-t="t" x="102" y="170" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">الزمن</text>
+<text x="150" y="172" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">×</text>
+</svg></div>
+<div class="law" id="lawTxt">👆 اضغطي على جزء من المثلث</div>`, onOpen: initTriangle, make: lawQuestions}
 ];
 
 function pick(pool, per){
@@ -527,6 +551,7 @@ function openRoom(r){
   $("nTitle").textContent = r.icon + " " + r.name;
   $("nDesc").textContent = r.desc;
   $("nExtra").innerHTML = r.extra;
+  if (r.onOpen) r.onOpen();
   $("go").textContent = r.lab ? "ادخلي المختبر 🔬" : "ابدئي السباق 🚀";
   try { $("name").value = localStorage.getItem("mg_name") || ""; } catch(e){}
   $("nameErr").textContent = "";
@@ -613,19 +638,19 @@ function showQ(){
   G.t0 = performance.now();
   clearInterval(tick);
   tick = setInterval(() => {
-    const left = Math.max(0, QTIME - (performance.now() - G.t0));
-    $("tBar").style.transform = `scaleX(${left/QTIME})`;
+    const QT = ROOM.time || QTIME, left = Math.max(0, QT - (performance.now() - G.t0));
+    $("tBar").style.transform = `scaleX(${left/QT})`;
     $("tLeft").textContent = `${ar(Math.ceil(left/1000))} ث`;
     if (left <= 0) answer(null);
   }, 100);
 }
 function answer(k){
   clearInterval(tick);
-  const q = G.qs[G.i], el = Math.min(QTIME, performance.now() - G.t0);
+  const QT = ROOM.time || QTIME, q = G.qs[G.i], el = Math.min(QT, performance.now() - G.t0);
   G.ms += el;
   const ok = k === q.ans;
   let gained = 0;
-  if (ok){ gained = 10 + Math.round(5 * (QTIME - el) / QTIME); G.score += gained; G.correct++; }
+  if (ok){ gained = 10 + Math.round(5 * (QT - el) / QT); G.score += gained; G.correct++; }
   $("answers").querySelectorAll(".ans").forEach(b => {
     b.disabled = true;
     if (b.dataset.k === q.ans) b.classList.add("right"); else if (b.dataset.k === k) b.classList.add("wrong");
