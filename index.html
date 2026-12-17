@@ -142,27 +142,17 @@ input[type=text]:focus{border-color:var(--tr)}
 </style>
 <section class="card hide" id="sFLab">
   <h2>🔬 مختبر القوة</h2>
-  <p class="muted">غيّري عناصر القوة واضغطي الزر، وراقبي ما يحدث. جرّبي مرتين على الأقل ثم أجيبي عن أسئلة الاستنتاج.</p>
+  <p class="muted">غيّري عناصر القوة واضغطي الزر، وراقبي ما يحدث. جرّبي مقادير مختلفة (ومنها ٠ نيوتن!) ثم أجيبي عن أسئلة الاستنتاج.</p>
   <div class="exp">
     <span class="tag">التجربة ١</span>
     <h3>مقدار القوة واتجاهها ونوعها</h3>
     <div class="stage" id="flab1"></div>
-    <div class="ctrl" style="margin-top:10px"><label for="f1F"><span>💪 مقدار القوة</span><span id="f1Fv"></span></label><input type="range" id="f1F" min="10" max="50" step="10" value="20"></div>
+    <div class="ctrl" style="margin-top:10px"><label for="f1F"><span>💪 مقدار القوة</span><span id="f1Fv"></span></label><input type="range" id="f1F" min="0" max="50" step="10" value="20"></div>
     <div class="seg"><span class="lb">الاتجاه:</span><button data-fd="r">نحو اليمين →</button><button data-fd="l">← نحو اليسار</button></div>
     <div class="seg"><span class="lb">النوع:</span><button data-fk="push">✋ دفع</button><button data-fk="pull">✊ سحب</button></div>
     <button class="big small" id="f1go">طبّقي القوة! 💥</button>
-    <table class="logt hide" id="f1log"><thead><tr><th>المقدار</th><th>الاتجاه</th><th>النوع</th><th>تحرّك الصندوق</th></tr></thead><tbody></tbody></table>
+    <table class="logt hide" id="f1log"><thead><tr><th>المقدار</th><th>الاتجاه</th><th>النوع</th><th>حركة الصندوق</th></tr></thead><tbody></tbody></table>
     <div class="conc hide" id="f1c"></div>
-  </div>
-  <div class="exp">
-    <span class="tag">التجربة ٢</span>
-    <h3>نقطة التأثير: أين أدفع الباب؟</h3>
-    <div class="stage" id="flab2"></div>
-    <div class="seg"><span class="lb">ادفعي عند:</span><button data-fp="near">١ قرب المفصّلة</button><button data-fp="mid">٢ المنتصف</button><button data-fp="far">٣ عند المقبض</button></div>
-    <p class="muted" style="font-size:15px;margin:0">مقدار القوة ثابت في كل المحاولات: ٢٠ نيوتن</p>
-    <button class="big small" id="f2go">ادفعي الباب! 🚪</button>
-    <table class="logt hide" id="f2log"><thead><tr><th>نقطة التأثير</th><th>المقدار</th><th>الباب</th></tr></thead><tbody></tbody></table>
-    <div class="conc hide" id="f2c"></div>
   </div>
   <button class="big" id="toRace2">جاهزة للسباق 🏆</button>
 </section>
@@ -536,6 +526,7 @@ function arrow(x, y, dir, F, col="#e5484d", len=62){
 // صندوق تؤثر فيه قوة سحب (حبل) أو دفع (يد)
 function forceBox(cx, fy, F, dir, kind, col="#f2c46d", id=""){
   const w = 52, h = 46, x = cx-w/2, y = fy-h, s = dir==="r" ? 1 : -1;
+  if (!F) return `<g ${id?`id="${id}"`:""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${col}" stroke="#a5762b" stroke-width="2"/><path d="M${x} ${y+h/2}H${x+w}" stroke="#a5762b"/></g>`;
   let extra = "", ax, ay = fy-h/2;
   if (kind === "pull"){ const sx = cx+s*w/2; ax = sx;
     extra = `<path d="M${sx} ${fy-12}H${sx+s*58}" stroke="#8a5a2b" stroke-width="4"/><text x="${sx+s*68}" y="${fy-2}" text-anchor="middle" font-size="24">✊</text>`;
@@ -594,8 +585,8 @@ function magQuestion(){
   const big = a > b ? "a" : "b", ask = rnd(["mag","far"]);
   return {cat:"mag", q: ask==="mag" ? "أي القوتين مقدارها أكبر؟" : "أثّرت قوة دفع في كل صندوق. أي صندوق سيتحرك مسافة أكبر؟",
     s: svg(`${sky("#eef3fa")}<rect y="92" width="320" height="8" fill="#c9a77c"/>${floor(176)}
-      ${forceBox(110, 92, a, "r", "push", "#f6a0a0", "mgA")}<text x="306" y="40" text-anchor="start" direction="rtl" font-size="14" font-weight="800" fill="#e5484d">الصندوق الأحمر</text>
-      ${forceBox(110, 176, b, "r", "push", "#9cc8ff", "mgB")}<text x="306" y="124" text-anchor="start" direction="rtl" font-size="14" font-weight="800" fill="#2f80ed">الصندوق الأزرق</text>`),
+      ${forceBox(110, 92, a, "r", "push", "#f6a0a0", "mgA")}
+      ${forceBox(110, 176, b, "r", "push", "#9cc8ff", "mgB")}`),
     ans: big, opts:[{k:"a",l:"الأحمر",c:"#e5484d"},{k:"b",l:"الأزرق",c:"#2f80ed"},{k:"eq",l:"متساويان",c:"#14a99a"}],
     e: `مقدار القوة هو الرقم المكتوب على السهم: ${NT(Math.max(a,b))} أكبر من ${NT(Math.min(a,b))}، وكلما زاد مقدار القوة زادت حركة الجسم.`,
     after: box => { move(box,"mgA",a*2); move(box,"mgB",b*2); }};
@@ -629,6 +620,44 @@ function doorQuestion(){
     e: `كلما كانت نقطة التأثير أبعد عن المفصّلة كان فتح الباب أسهل، لذلك يوضع المقبض بعيداً عن المفصّلة.`,
     after: box => { const d = box.querySelector("#door"); if (d) d.style.transform = "rotate(-75deg)"; } };
 }
+// كلما زاد مقدار القوة زادت سرعة حركة الجسم
+function fastQuestion(){
+  const a = rnd([10,20,30,40,50,60]), b = rnd([10,20,30,40,50,60].filter(x=>x!==a));
+  return {cat:"fast", q:"دُفع الصندوقان المتماثلان في نفس اللحظة. أي صندوق سيتحرك بسرعة أكبر؟",
+    s: svg(`${sky("#eef3fa")}<rect y="92" width="320" height="8" fill="#c9a77c"/>${floor(176)}
+      ${forceBox(110, 92, a, "r", "push", "#f6a0a0", "spA")}
+      ${forceBox(110, 176, b, "r", "push", "#9cc8ff", "spB")}`),
+    ans: a > b ? "a" : "b", opts:[{k:"a",l:"الأحمر",c:"#e5484d"},{k:"b",l:"الأزرق",c:"#2f80ed"},{k:"eq",l:"بنفس السرعة",c:"#14a99a"}],
+    e: `كلما زاد مقدار القوة المؤثرة في الجسم زادت سرعة حركته: ${NT(Math.max(a,b))} أكبر من ${NT(Math.min(a,b))}.`,
+    after: box => { move(box,"spA",a*2.4); move(box,"spB",b*2.4); }};
+}
+function fastConcept(){
+  const up = Math.random() < .5;
+  return {cat:"fast", q: up ? "كلما زاد مقدار القوة المؤثرة في الجسم، فإن سرعة حركته…" : "كلما قلّ مقدار القوة المؤثرة في الجسم، فإن سرعة حركته…",
+    s: svg(`${sky("#fff4d6")}<rect x="172" y="40" width="130" height="120" rx="18" fill="#8e5bd6"/><text x="237" y="82" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">💪 مقدار القوة</text>
+      <text x="237" y="135" text-anchor="middle" font-size="46" font-weight="800" fill="#ffc83d">${up?"⬆":"⬇"}</text>
+      <rect x="18" y="40" width="130" height="120" rx="18" fill="#e84393"/><text x="83" y="82" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">🚀 السرعة</text>
+      <text x="83" y="138" text-anchor="middle" font-size="50" font-weight="800" fill="#fff">؟</text>`),
+    ans: up ? "تزيد" : "تقل", opts: ["تزيد","تقل","لا تتغير"].map((x,i)=>({k:x,l:x,c:PAL[i]})),
+    e: "كلما زاد مقدار القوة المؤثرة في الجسم زادت سرعة حركته، وكلما قلّ مقدارها قلّت سرعته."};
+}
+// قاعدة: الجسم الساكن يبقى ساكناً ما لم تؤثر فيه قوة تغيّر من حالته الحركية
+const RULE = "الجسم الساكن يبقى ساكناً ما لم تؤثر فيه قوة تغيّر من حالته الحركية.";
+const restBall = () => `${sky("#e9f6e5")}<rect y="150" width="320" height="50" fill="#6fbf5a"/><g id="rb" style="transition:transform 1.4s cubic-bezier(.3,.7,.3,1)"><circle cx="160" cy="128" r="22" fill="#2f80ed" stroke="#1b5fb5" stroke-width="3"/><path d="M142 120q18 10 36 0M142 136q18-10 36 0" stroke="#fff" stroke-width="2" fill="none"/></g>`;
+const restBook = (withHand) => `${sky("#fff4d6")}<rect x="40" y="120" width="240" height="12" fill="#8a5a2b"/><rect x="58" y="132" width="10" height="60" fill="#8a5a2b"/><rect x="252" y="132" width="10" height="60" fill="#8a5a2b"/>
+  <g id="bk" style="transition:transform 1.4s cubic-bezier(.3,.7,.3,1)"><rect x="130" y="98" width="60" height="22" rx="3" fill="#e84393"/><rect x="134" y="102" width="52" height="4" fill="#fff" opacity=".6"/>${withHand?`<text x="92" y="118" font-size="26">✋</text>${arrow(130,104,"r",15,"#14213d",0)}`:""}</g>`;
+const REST_POOL = [
+  () => ({cat:"rest", q:"كرة ساكنة على الأرض، ولم تؤثر فيها أي قوة. ماذا سيحدث لها؟", s: svg(restBall()+`<text x="160" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#5b6b82">لا توجد أي قوة 🚫</text>`),
+    ans:"stay", opts:[{k:"stay",l:"تبقى ساكنة"},{k:"go",l:"تتحرك وحدها"},{k:"slow",l:"تتحرك ثم تتوقف"}].map((o,i)=>({...o,c:PAL[i]})), e: RULE}),
+  () => ({cat:"rest", q:"كتاب ساكن على الطاولة. متى يمكن أن يتحرك؟", s: svg(restBook(false)),
+    ans:"force", opts:[{k:"force",l:"عندما تؤثر فيه قوة"},{k:"time",l:"وحده بعد مدة"},{k:"never",l:"لا يتحرك أبداً"}].map((o,i)=>({...o,c:PAL[i]})), e: RULE,
+    after: box => { box.querySelector("svg").insertAdjacentHTML("beforeend", `<text x="70" y="100" font-size="26">✋</text>`); setTimeout(()=>move(box,"bk",80),300); }}),
+  () => ({cat:"rest", q:"لماذا بقيت الكرة ساكنة في مكانها؟", s: svg(restBall()+`<text x="160" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#5b6b82">الكرة في مكانها منذ الصباح ⏰</text>`),
+    ans:"noforce", opts:[{k:"noforce",l:"لأنه لم تؤثر فيها قوة"},{k:"light",l:"لأنها خفيفة"},{k:"round",l:"لأنها كروية"}].map((o,i)=>({...o,c:PAL[i]})), e: RULE}),
+  () => ({cat:"rest", q:"كرة ساكنة. ماذا يلزم لتغيير حالتها الحركية (لتتحرك)؟", s: svg(restBall()),
+    ans:"force", opts:[{k:"force",l:"أن تؤثر فيها قوة"},{k:"wait",l:"أن ننتظر قليلاً"},{k:"look",l:"أن ننظر إليها"}].map((o,i)=>({...o,c:PAL[i]})), e: RULE + " فالقوة هي التي تغيّر الحالة الحركية للجسم.",
+    after: box => move(box,"rb",90) })
+];
 function pickQuestion(){
   const F = rnd([10,20,30,40,50,60]), dir = rnd(["r","l"]), kind = rnd(["push","pull"]);
   const D = d => `نحو ${DIRN[d]}`, other = {r:"l", l:"r"}, oK = {push:"pull", pull:"push"};
@@ -657,8 +686,8 @@ function tugQuestion(){
 }
 function forceQuestions(){
   const pp = shuffle(ppQuestions()).slice(0,2);
-  const pt = shuffle([ptQuestion(), doorQuestion()]);
-  const nine = shuffle([...pp, magQuestion(), magQuestion(), dirQuestion(), dirQuestion(), pt[0], pt[1], pickQuestion(), pickQuestion()]).slice(0,9);
+  const rest = shuffle(REST_POOL).slice(0,2).map(f => f());
+  const nine = shuffle([...pp, magQuestion(), rnd([fastQuestion, fastConcept])(), dirQuestion(), ptQuestion(), pickQuestion(), ...rest]);
   return [...nine, tugQuestion()];
 }
 
@@ -672,37 +701,25 @@ function fl1Draw(){
   document.querySelectorAll("[data-fk]").forEach(b => b.classList.toggle("on", b.dataset.fk===FL.kind));
   return F;
 }
-function fl2Draw(){
-  const P = Object.values(DOOR_PTS);
-  $("flab2").innerHTML = doorSVG(P, DOOR_PTS[FL.pt].n, 20);
-  document.querySelectorAll("[data-fp]").forEach(b => b.classList.toggle("on", b.dataset.fp===FL.pt));
-}
 function addRow(tb, cells){ const tr=document.createElement("tr"); cells.forEach(c=>{const td=document.createElement("td"); td.textContent=c; tr.appendChild(td);}); tb.appendChild(tr); }
 function initForceLab(){
   FL.runs1 = FL.runs2 = 0;
-  ["f1log","f2log"].forEach(id => { $(id).classList.add("hide"); $(id).querySelector("tbody").innerHTML = ""; });
-  ["f1c","f2c"].forEach(id => $(id).classList.add("hide"));
-  fl1Draw(); fl2Draw();
+  $("f1log").classList.add("hide"); $("f1log").querySelector("tbody").innerHTML = "";
+  $("f1c").classList.add("hide");
+  fl1Draw();
   $("f1F").oninput = fl1Draw;
   document.querySelectorAll("[data-fd]").forEach(b => b.onclick = () => { FL.dir = b.dataset.fd; fl1Draw(); });
   document.querySelectorAll("[data-fk]").forEach(b => b.onclick = () => { FL.kind = b.dataset.fk; fl1Draw(); });
-  document.querySelectorAll("[data-fp]").forEach(b => b.onclick = () => { FL.pt = b.dataset.fp; fl2Draw(); });
   $("f1go").onclick = () => {
     const F = fl1Draw(), tiles = F/10;
     requestAnimationFrame(() => requestAnimationFrame(() => move($("flab1"), "lb", (FL.dir==="r"?1:-1)*tiles*24)));
-    addRow($("f1log").querySelector("tbody"), [NT(F), `نحو ${DIRN[FL.dir]}`, PP[FL.kind], `${ar(tiles)} مربعات`]);
+    const sp = F===0 ? "بقي ساكناً" : F<=20 ? `${ar(tiles)} مربع — بطيء 🐢` : F<=30 ? `${ar(tiles)} مربعات — متوسط` : `${ar(tiles)} مربعات — سريع 🚀`;
+    addRow($("f1log").querySelector("tbody"), F===0 ? [NT(0), "—", "—", sp] : [NT(F), `نحو ${DIRN[FL.dir]}`, PP[FL.kind], sp]);
     $("f1log").classList.remove("hide");
     if (++FL.runs1 === 2) concBox($("f1c"), [
-      {q:"استنتجي: كلما زاد مقدار القوة، فإن المسافة التي يتحركها الصندوق…", o:["تزيد","تقل","لا تتغير"], a:"تزيد", e:"كلما زاد مقدار القوة زاد تأثيرها في الجسم."},
-      {q:"استنتجي: الصندوق يتحرك دائماً…", o:["باتجاه القوة","عكس اتجاه القوة"], a:"باتجاه القوة", e:"الجسم يتحرك باتجاه القوة المؤثرة فيه."}]);
-  };
-  $("f2go").onclick = () => {
-    fl2Draw(); const p = DOOR_PTS[FL.pt];
-    requestAnimationFrame(() => requestAnimationFrame(() => { const d = $("flab2").querySelector("#door"); if (d) d.style.transform = `rotate(${p.ang}deg)`; }));
-    addRow($("f2log").querySelector("tbody"), [`النقطة ${p.n} (${p.l})`, NT(20), `انفتح ${p.o}`]);
-    $("f2log").classList.remove("hide");
-    if (++FL.runs2 === 2) concBox($("f2c"), [
-      {q:"استنتجي: بنفس مقدار القوة، يكون فتح الباب أسهل عندما ندفع…", o:["قرب المفصّلة","في المنتصف","بعيداً عن المفصّلة"], a:"بعيداً عن المفصّلة", e:"نقطة التأثير تغيّر أثر القوة؛ لذلك يوضع مقبض الباب بعيداً عن المفصّلة."}]);
+      {q:"استنتجي: كلما زاد مقدار القوة، فإن سرعة حركة الصندوق…", o:["تزيد","تقل","لا تتغير"], a:"تزيد", e:"كلما زاد مقدار القوة المؤثرة في الجسم زادت سرعة حركته."},
+      {q:"استنتجي: الصندوق يتحرك دائماً…", o:["باتجاه القوة","عكس اتجاه القوة"], a:"باتجاه القوة", e:"الجسم يتحرك باتجاه القوة المؤثرة فيه."},
+      {q:"استنتجي: عندما كان مقدار القوة ٠ نيوتن، الصندوق الساكن…", o:["بقي ساكناً","تحرك وحده"], a:"بقي ساكناً", e: RULE}]);
   };
 }
 
@@ -732,9 +749,9 @@ const ROOMS = [
 <text x="150" y="172" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">×</text>
 </svg></div>
 <div class="law" id="lawTxt">👆 اضغطي على جزء من المثلث</div>`, onOpen: initTriangle, make: lawQuestions},
-  {id:"force", icon:"💪", name:"القوة", col:"#8e5bd6", locked:true, lab:"force", time:30000,
+  {id:"force", icon:"💪", name:"القوة", col:"#8e5bd6", locked:false, lab:"force", time:30000,
    desc:"القوة إما سحب أو دفع، ولها مقدار (بالنيوتن) واتجاه ونقطة تأثير. جرّبي أولاً في المختبر، ثم ادخلي السباق: ١٠ أسئلة، ٣٠ ثانية لكل سؤال، وآخرها سؤال ذكاء 🧠",
-   extra:"", make: forceQuestions}
+   extra:`<div class="types"><div style="background:#8e5bd6"><b>عناصر القوة</b>المقدار (بالنيوتن)، الاتجاه، نقطة التأثير</div><div style="background:#e84393"><b>نوعا القوة</b>سحب ✊ أو دفع ✋</div><div style="background:#2f80ed"><b>المقدار والسرعة</b>كلما زاد مقدار القوة زادت سرعة الجسم</div><div style="background:#14a99a"><b>قاعدة</b>الجسم الساكن يبقى ساكناً ما لم تؤثر فيه قوة تغيّر حالته الحركية</div></div>`, make: forceQuestions}
 ];
 
 function pick(pool, per){
