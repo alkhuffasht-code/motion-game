@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نتائج رحلة العلوم – الصف السادس</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14213d;--mut:#55637a;--line:#dfe6f0;--blue:#0f4c81;--ok:#17834a;--mid:#c98a00;--bad:#c62f35}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.55 "Baloo Bhaijaan 2",Tahoma,sans-serif;overflow-x:clip}
+button,input{font:inherit}.w{max-width:980px;margin:0 auto;padding:0 16px}[hidden]{display:none!important}:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+header{background:var(--blue);color:#fff;padding:22px 0 20px}h1{margin:0;font-size:32px;line-height:1.15}header p{margin:4px 0 0}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.tot b{display:block;font-size:36px;line-height:1.1;color:#ffc83d}.tot span{font-size:15px}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}.act button,.more{border:0;border-radius:12px;min-height:46px;padding:0 16px;font-weight:800;cursor:pointer;background:#ffc83d;color:var(--ink)}.act small{font-size:14px}
+h2{margin:32px 0 2px;font-size:25px;line-height:1.2}.hint{margin:0 0 10px;color:var(--mut);font-size:15px}
+.rm{display:grid;grid-template-columns:minmax(0,1fr) 5.4em;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}.rm b{font-weight:700}.rm i{grid-column:1/-1;height:10px;border-radius:9px;background:#edf1f7;overflow:hidden}.rm i u{display:block;height:100%;border-radius:9px;background:var(--c)}.rm strong{color:var(--c);text-align:left}.rm small{grid-column:1/-1;color:var(--mut);font-size:14px}
+.find{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:4px 14px;margin:4px 0 8px}
+table{width:100%;border-collapse:collapse}th{text-align:right;color:var(--mut);font-size:14px;font-weight:700;padding:8px 6px;border-bottom:3px solid var(--blue)}td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.nm{background:none;border:0;padding:2px 0;font-weight:800;color:var(--blue);text-align:right;cursor:pointer;min-height:32px}.nm::before{content:"◂ ";font-size:13px}.nm[aria-expanded=true]::before{content:"▾ "}
+.det td{background:#f5f8fc;padding:6px 12px 12px}.det div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:16px}.det div span:last-child{white-space:nowrap}
+.no{color:var(--mut)}#msg{padding:20px 0;font-weight:700}footer{padding:26px 0 40px;color:var(--mut);font-size:14px}
+@media(max-width:600px){.tot b{font-size:29px}td,th{padding-inline:4px;font-size:15px}.lst{display:none}}
+</style></head><body>
+<header><div class="w"><h1>نتائج رحلة العلوم – الصف السادس</h1><p>تتحدّث الصفحة تلقائياً كل دقيقة.</p>
+<div class="tot"><div><b id="tS">–</b><span>طالبة شاركت</span></div><div><b id="tA">–</b><span>محاولة مكتملة</span></div><div><b id="tC">–</b><span>متوسط الإجابات الصحيحة</span></div></div>
+<div class="act"><button id="ref">تحديث الآن</button><button id="csv">تنزيل ملف Excel</button><small id="upd"></small></div></div></header>
+<main class="w"><div id="msg" role="status">جارٍ تحميل النتائج…</div><div id="body" hidden>
+<section><h2>الغرف: من الأضعف إلى الأقوى</h2><p class="hint">النسبة هي متوسط الإجابات الصحيحة في كل محاولات الغرفة. ما كان باللون الأحمر يحتاج إلى مراجعة.</p><div id="rooms"></div></section>
+<section><h2>الطالبات</h2><p class="hint">اضغطي على اسم الطالبة لعرض أفضل نتيجة لها في كل غرفة.</p><input class="find" id="find" type="search" placeholder="ابحثي عن اسم" aria-label="البحث عن اسم طالبة">
+<table><thead><tr><th>الاسم</th><th>الغرف</th><th>المحاولات</th><th>متوسط أفضل النتائج</th><th class="lst">آخر مشاركة</th></tr></thead><tbody id="stu"></tbody></table></section>
+</div></main><footer class="w">تُحسب المحاولة عند إكمال الأسئلة العشرة. إذا كتبت الطالبة اسمها بأكثر من طريقة فستظهر في أكثر من سطر.</footer>
+<script>{
+const URL_="https://jhvuahbcbopjwrtjghqz.supabase.co/rest/v1/motion_scores",KEY="sb_publishable_gXmyl98P0AlqJ3trM0c-oA_qNR25QGP";
+/* العنصر الرابع: 1 = الغرفة مفتوحة للطالبات. الغرف المقفلة تظهر وحدها عندما تصلها أول نتيجة */
+const ALL=[["u1_micro","المجهر الضوئي وأجزاؤه",1,0],["u1_class","تصنيف الكائنات الحية الدقيقة",1,0],["u1_effect","أثر الكائنات الدقيقة في الحياة",1,0],["u1_challenge","تحدي الوحدة الأولى",1,0],["u2_matter","تركيب المادة",2,0],["u2_props","الخصائص الفيزيائية والكيميائية",2,0],["u2_metals","الفلزات واللافلزات",2,0],["u2_challenge","تحدي الوحدة الثانية",2,0],["motion","أشكال الحركة",3,1],["speed","السرعة والزمن والمسافة",3,1],["law","قانون السرعة",3,1],["force","القوة",3,1]];
+let R=ALL;
+const $=i=>document.getElementById(i),ar=n=>String(n).replace(/\./g,"٫").replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]),U=["","الأولى","الثانية","الثالثة"],avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const col=p=>p<60?"var(--bad)":p<80?"var(--mid)":"var(--ok)",norm=s=>String(s).replace(/[\u0640\u064b-\u0652]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const when=d=>new Date(d).toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
+let S=[],open=new Set();
+async function load(){
+ $("ref").disabled=true;
+ try{let rows=[];for(let o=0;;o+=1000){const r=await fetch(`${URL_}?select=id,name,room,score,correct,created_at&room=not.like.g5*&order=id.asc&limit=1000&offset=${o}`,{headers:{apikey:KEY},cache:"no-store"});if(!r.ok)throw r.status;const j=await r.json();rows.push(...j);if(j.length<1000)break}
+  rows=rows.filter(r=>ALL.some(x=>x[0]===r.room));R=ALL.filter(x=>x[3]||rows.some(r=>r.room===x[0]));build(rows);$("upd").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+ }catch(e){console.error(e);if(!S.length){$("msg").hidden=false;$("msg").textContent="تعذّر تحميل النتائج. تأكدي من الإنترنت ثم اضغطي «تحديث الآن»."}else $("upd").textContent="تعذّر التحديث، والنتائج المعروضة هي آخر ما وصل."}
+ $("ref").disabled=false}
+function build(rows){
+ $("msg").hidden=rows.length>0;$("body").hidden=!rows.length;$("tA").textContent=ar(rows.length);
+ if(!rows.length){$("msg").textContent="لا توجد نتائج بعد.";$("tS").textContent=ar(0);$("tC").textContent="–";S=[];return}
+ const m=new Map();rows.forEach(r=>{const k=norm(r.name);if(!m.has(k))m.set(k,{k,name:r.name,n:0,last:r.created_at,rooms:{}});const s=m.get(k);s.n++;if(r.created_at>s.last)s.last=r.created_at;const q=s.rooms[r.room]??={n:0,c:0,s:0};q.n++;if(r.score>q.s||(r.score===q.s&&r.correct>q.c)){q.s=r.score;q.c=r.correct}});
+ S=[...m.values()].map(s=>({...s,done:Object.keys(s.rooms).length,best:Math.round(avg(Object.values(s.rooms).map(q=>q.c))*10)})).sort((a,b)=>b.done-a.done||b.best-a.best||a.name.localeCompare(b.name,"ar"));
+ $("tS").textContent=ar(S.length);$("tC").textContent=ar(Math.round(avg(rows.map(r=>r.correct))*10))+"٪";
+ const g=R.map(([id,n,u])=>{const a=rows.filter(r=>r.room===id);return{n,u,a:a.length,st:new Set(a.map(r=>norm(r.name))).size,p:a.length?Math.round(avg(a.map(r=>r.correct))*10):null}}).sort((a,b)=>(a.p??999)-(b.p??999));
+ $("rooms").replaceChildren(...g.map(x=>{const d=el("div",null,"rm");d.style.setProperty("--c",x.p==null?"var(--mut)":col(x.p));const i=el("i"),u=el("u");u.style.width=(x.p||0)+"%";i.append(u);d.append(el("b",x.n),el("strong",x.p==null?"لا نتائج":ar(x.p)+"٪"),i,el("small",`الوحدة ${U[x.u]}، الطالبات: ${ar(x.st)}، المحاولات: ${ar(x.a)}`));return d}));
+ table()}
+function table(){
+ const t=norm($("find").value),b=$("stu");b.replaceChildren();const L=S.filter(s=>!t||s.k.includes(t));
+ if(!L.length){const tr=el("tr"),td=el("td","لا يوجد اسم مطابق.");td.colSpan=5;tr.append(td);b.append(tr)}
+ L.forEach(s=>{const tr=el("tr"),td=el("td"),bt=el("button",s.name,"nm"),p=el("td",ar(s.best)+"٪");p.style.cssText=`font-weight:800;color:${col(s.best)}`;td.append(bt);tr.append(td,el("td",`${ar(s.done)} من ${ar(R.length)}`),el("td",ar(s.n)),p,el("td",when(s.last),"lst"));
+  const d=el("tr",null,"det"),c=el("td");c.colSpan=5;R.forEach(([id,n])=>{const q=s.rooms[id],x=el("div",null,q?"":"no");x.append(el("span",n),el("span",q?`${ar(q.c)} من ${ar(10)} (${q.n===1?"محاولة":q.n===2?"محاولتان":ar(q.n)+(q.n<11?" محاولات":" محاولة")})`:"لم تلعبها بعد"));c.append(x)});d.append(c);
+  const set=o=>{d.hidden=!o;bt.setAttribute("aria-expanded",o)};set(open.has(s.k));bt.onclick=()=>{const o=!open.has(s.k);o?open.add(s.k):open.delete(s.k);set(o)};b.append(tr,d)})}
+$("find").oninput=table;$("ref").onclick=load;
+$("csv").onclick=()=>{if(!S.length)return;const q=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ const out=[["الاسم","الغرف المكتملة","المحاولات","متوسط أفضل النتائج ٪",...R.map(r=>r[1]+" (من 10)")],...S.map(s=>[s.name,s.done,s.n,s.best,...R.map(r=>s.rooms[r[0]]?.c??"")])].map(r=>r.map(q).join(",")).join("\r\n");
+ const a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+out],{type:"text/csv;charset=utf-8"}));a.download="نتائج رحلة العلوم - السادس.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+load();setInterval(()=>{if(!document.hidden)load()},60000);
+}</script></body></html>
